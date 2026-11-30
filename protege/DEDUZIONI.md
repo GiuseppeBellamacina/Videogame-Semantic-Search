@@ -8,7 +8,7 @@ Per vederle in Protégé: apri `videogiochi.ttl`, Reasoner > HermiT > Start reas
 
 ## 1. Da un fatto, due conclusioni: chi muore e chi uccide
 
-**Esempio.** Ganondorf è un `DeceasedCharacter`; Link è un `Killer`.
+**Esempio.** Ganondorf è un `DeceasedCharacter` (in Protégé compare il tipo più specifico `DefeatedVillain`, sua sottoclasse); Link è un `Killer`.
 
 **Nei dati.** Un solo individuo, l'uccisione di *Twilight Princess*:
 ```turtle
