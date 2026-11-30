@@ -691,7 +691,7 @@ def appendix(games):
         + "\n"
     )
     items = "\n".join(
-        rf"\item \textbf{{{name}}}: \texttt{{{rule_text(body, ' $\\wedge$ ')} $\rightarrow$ {rule_text(head, ' $\\wedge$ ')}}}"
+        rf"\item \textbf{{{name}}}\par{{\ttfamily\raggedright {rule_text(body, ' $\\wedge$ ')}\par$\rightarrow$ {rule_text(head, ' $\\wedge$ ')}\par}}"
         for name, body, head in RULES
     )
     parts.append(

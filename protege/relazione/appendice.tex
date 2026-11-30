@@ -191,21 +191,21 @@
 
 \subsection*{Regole SWRL}
 \begin{itemize}\footnotesize
-\item \textbf{PublisherGroup}: \texttt{publishedBy(?g, ?c) $\rightarrow$ publishedByGroup(?g, ?c)}
-\item \textbf{ParentGroup}: \texttt{publishedByGroup(?g, ?c) $\wedge$ subsidiaryOf(?c, ?p) $\rightarrow$ publishedByGroup(?g, ?p)}
-\item \textbf{ConsoleMaker}: \texttt{availableOn(?g, ?p) $\wedge$ ConsolePlatform(?p) $\wedge$ manufacturedBy(?p, ?m) $\rightarrow$ onConsoleOf(?g, ?m)}
-\item \textbf{FirstPartyOnRivalConsole}: \texttt{publishedByGroup(?g, ?h) $\wedge$ PlatformHolder(?h) $\wedge$ onConsoleOf(?g, ?m) $\wedge$ differentFrom(?h, ?m) $\rightarrow$ FirstPartyOnRivalConsole(?g)}
-\item \textbf{SequelByDifferentStudio}: \texttt{sequelOf(?a, ?b) $\wedge$ developedBy(?a, ?x) $\wedge$ developedBy(?b, ?y) $\wedge$ differentFrom(?x, ?y) $\rightarrow$ SequelByDifferentStudio(?a)}
-\item \textbf{EngineChangeSequel}: \texttt{sequelOf(?a, ?b) $\wedge$ madeWith(?a, ?x) $\wedge$ madeWith(?b, ?y) $\wedge$ differentFrom(?x, ?y) $\rightarrow$ EngineChangeSequel(?a)}
-\item \textbf{ExternalEngine}: \texttt{madeWith(?g, ?e) $\wedge$ engineDevelopedBy(?e, ?m) $\wedge$ developedBy(?g, ?d) $\wedge$ differentFrom(?m, ?d) $\rightarrow$ ExternalEngineGame(?g)}
-\item \textbf{InHouseEngine}: \texttt{madeWith(?g, ?e) $\wedge$ engineDevelopedBy(?e, ?d) $\wedge$ developedBy(?g, ?d) $\rightarrow$ InHouseEngineGame(?g)}
-\item \textbf{ReturningDirector}: \texttt{sequelOf(?a, ?b) $\wedge$ directedBy(?a, ?p) $\wedge$ directedBy(?b, ?p) $\rightarrow$ ReturningDirectorSequel(?a)}
-\item \textbf{KillingEvent}: \texttt{victim(?k, ?v) $\wedge$ killer(?k, ?a) $\rightarrow$ killedBy(?v, ?a)}
-\item \textbf{DefeatedVillain}: \texttt{antagonistOf(?v, ?g) $\wedge$ protagonistOf(?h, ?g) $\wedge$ killedBy(?v, ?h) $\rightarrow$ DefeatedVillain(?v)}
-\item \textbf{ReleaseOrder}: \texttt{sequelOf(?a, ?b) $\rightarrow$ releasedAfter(?a, ?b)}
-\item \textbf{ReleaseOrderChain}: \texttt{releasedAfter(?a, ?b) $\wedge$ sequelOf(?b, ?c) $\rightarrow$ releasedAfter(?a, ?c)}
-\item \textbf{ReturnAfterDeath}: \texttt{victim(?k, ?c) $\wedge$ inGame(?k, ?g) $\wedge$ appearsIn(?c, ?h) $\wedge$ releasedAfter(?h, ?g) $\rightarrow$ ReturningCharacter(?c) $\wedge$ ReturnAfterDeathGame(?h)}
-\item \textbf{SelfPublished}: \texttt{developedBy(?g, ?c) $\wedge$ publishedBy(?g, ?c) $\rightarrow$ SelfPublishedGame(?g)}
+\item \textbf{PublisherGroup}\par{\ttfamily\raggedright publishedBy(?g, ?c)\par$\rightarrow$ publishedByGroup(?g, ?c)\par}
+\item \textbf{ParentGroup}\par{\ttfamily\raggedright publishedByGroup(?g, ?c) $\wedge$ subsidiaryOf(?c, ?p)\par$\rightarrow$ publishedByGroup(?g, ?p)\par}
+\item \textbf{ConsoleMaker}\par{\ttfamily\raggedright availableOn(?g, ?p) $\wedge$ ConsolePlatform(?p) $\wedge$ manufacturedBy(?p, ?m)\par$\rightarrow$ onConsoleOf(?g, ?m)\par}
+\item \textbf{FirstPartyOnRivalConsole}\par{\ttfamily\raggedright publishedByGroup(?g, ?h) $\wedge$ PlatformHolder(?h) $\wedge$ onConsoleOf(?g, ?m) $\wedge$ differentFrom(?h, ?m)\par$\rightarrow$ FirstPartyOnRivalConsole(?g)\par}
+\item \textbf{SequelByDifferentStudio}\par{\ttfamily\raggedright sequelOf(?a, ?b) $\wedge$ developedBy(?a, ?x) $\wedge$ developedBy(?b, ?y) $\wedge$ differentFrom(?x, ?y)\par$\rightarrow$ SequelByDifferentStudio(?a)\par}
+\item \textbf{EngineChangeSequel}\par{\ttfamily\raggedright sequelOf(?a, ?b) $\wedge$ madeWith(?a, ?x) $\wedge$ madeWith(?b, ?y) $\wedge$ differentFrom(?x, ?y)\par$\rightarrow$ EngineChangeSequel(?a)\par}
+\item \textbf{ExternalEngine}\par{\ttfamily\raggedright madeWith(?g, ?e) $\wedge$ engineDevelopedBy(?e, ?m) $\wedge$ developedBy(?g, ?d) $\wedge$ differentFrom(?m, ?d)\par$\rightarrow$ ExternalEngineGame(?g)\par}
+\item \textbf{InHouseEngine}\par{\ttfamily\raggedright madeWith(?g, ?e) $\wedge$ engineDevelopedBy(?e, ?d) $\wedge$ developedBy(?g, ?d)\par$\rightarrow$ InHouseEngineGame(?g)\par}
+\item \textbf{ReturningDirector}\par{\ttfamily\raggedright sequelOf(?a, ?b) $\wedge$ directedBy(?a, ?p) $\wedge$ directedBy(?b, ?p)\par$\rightarrow$ ReturningDirectorSequel(?a)\par}
+\item \textbf{KillingEvent}\par{\ttfamily\raggedright victim(?k, ?v) $\wedge$ killer(?k, ?a)\par$\rightarrow$ killedBy(?v, ?a)\par}
+\item \textbf{DefeatedVillain}\par{\ttfamily\raggedright antagonistOf(?v, ?g) $\wedge$ protagonistOf(?h, ?g) $\wedge$ killedBy(?v, ?h)\par$\rightarrow$ DefeatedVillain(?v)\par}
+\item \textbf{ReleaseOrder}\par{\ttfamily\raggedright sequelOf(?a, ?b)\par$\rightarrow$ releasedAfter(?a, ?b)\par}
+\item \textbf{ReleaseOrderChain}\par{\ttfamily\raggedright releasedAfter(?a, ?b) $\wedge$ sequelOf(?b, ?c)\par$\rightarrow$ releasedAfter(?a, ?c)\par}
+\item \textbf{ReturnAfterDeath}\par{\ttfamily\raggedright victim(?k, ?c) $\wedge$ inGame(?k, ?g) $\wedge$ appearsIn(?c, ?h) $\wedge$ releasedAfter(?h, ?g)\par$\rightarrow$ ReturningCharacter(?c) $\wedge$ ReturnAfterDeathGame(?h)\par}
+\item \textbf{SelfPublished}\par{\ttfamily\raggedright developedBy(?g, ?c) $\wedge$ publishedBy(?g, ?c)\par$\rightarrow$ SelfPublishedGame(?g)\par}
 \end{itemize}
 
 \begingroup\footnotesize\begin{longtable}{p{6.5cm}p{3cm}lp{3.5cm}}
