@@ -1,0 +1,14 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix vg: <http://www.videogame-ontology.org/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+vg:The_Legend_of_Zelda_Breath_of_the_Wild a [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty vg:availableOn ] .
+
+<http://www.videogame-ontology.org/ontology/test/cardinalita> a owl:Ontology ;
+    rdfs:comment "Atteso: inconsistente (al più una piattaforma, ma Breath of the Wild è uscito su Wii U e Switch, dichiarate diverse)" ;
+    owl:imports <http://www.videogame-ontology.org/ontology/dati>,
+        <http://www.videogame-ontology.org/ontology/regole> .
+

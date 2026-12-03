@@ -1,0 +1,3706 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Un'ontologia dei videogiochi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f3f0e8;
+        --ink: #1a1a1c;
+        --muted: #6b675e;
+        --rule: #cfc9bb;
+        --accent: #26565c;
+        --accent2: #b8391f;
+        --soft: #dce6e4;
+        --soft2: #f1ddd5;
+        --ok: #2f7d4f;
+        --code: #1c1d21;
+        --codeink: #e9e6dd;
+        --serif: "Newsreader", Georgia, "Times New Roman", serif;
+        --sans: "IBM Plex Sans", system-ui, sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        background: #0f0f10;
+        font-family: var(--sans);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      #deck {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .slide {
+        position: absolute;
+        width: 1280px;
+        height: 720px;
+        padding: 46px 72px 58px;
+        display: none;
+        flex-direction: column;
+        transform-origin: center center;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      .slide.active {
+        display: flex;
+      }
+      .kicker {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        color: var(--accent2);
+        margin-bottom: 10px;
+      }
+      .kicker::before {
+        content: attr(data-n) "\00a0\00a0/\00a0\00a0";
+      }
+      h2 {
+        font-family: var(--serif);
+        font-size: 42px;
+        font-weight: 500;
+        letter-spacing: -1px;
+        line-height: 1.05;
+        margin-bottom: 8px;
+      }
+      .lead {
+        font-size: 17px;
+        color: var(--muted);
+        margin-bottom: 14px;
+        max-width: 900px;
+        line-height: 1.45;
+      }
+      .foot {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        bottom: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding-top: 8px;
+        border-top: 1px solid var(--rule);
+      }
+      .foot span:last-child {
+        color: var(--ink);
+      }
+      .body {
+        flex: 1;
+        display: flex;
+        gap: 44px;
+        min-height: 0;
+        border-top: 2px solid var(--ink);
+        padding-top: 18px;
+      }
+      .col {
+        flex: 1;
+        min-width: 0;
+      }
+      .stack > * + * {
+        margin-top: 16px;
+      }
+      ul.b {
+        list-style: none;
+        font-size: 18px;
+        line-height: 1.42;
+      }
+      ul.b li {
+        position: relative;
+        padding-left: 26px;
+        margin-bottom: 11px;
+      }
+      ul.b li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.62em;
+        width: 12px;
+        height: 2px;
+        background: var(--accent2);
+      }
+      ul.b.sm {
+        font-size: 16px;
+      }
+      ul.b.sm li {
+        margin-bottom: 8px;
+      }
+      b,
+      strong {
+        font-weight: 600;
+      }
+      code,
+      .m {
+        font-family: var(--mono);
+        font-size: 0.84em;
+        background: var(--soft);
+        color: #1d4448;
+        padding: 1px 5px;
+        border-radius: 2px;
+        font-variant-ligatures: none;
+      }
+      .card {
+        border-top: 1px solid var(--ink);
+        padding: 9px 0 2px;
+      }
+      .card h3 {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 500;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+        color: var(--accent);
+      }
+      .card p {
+        font-size: 15.5px;
+        line-height: 1.5;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 34px;
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 26px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14.5px;
+      }
+      th {
+        text-align: left;
+        font-family: var(--mono);
+        font-weight: 500;
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1.3px;
+        border-bottom: 1.5px solid var(--ink);
+        padding: 5px 10px 6px 0;
+      }
+      td {
+        padding: 6px 12px 6px 0;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+        line-height: 1.38;
+      }
+      td.mono,
+      .mono {
+        font-family: var(--mono);
+        font-size: 13px;
+        font-variant-ligatures: none;
+      }
+      pre {
+        background: var(--code);
+        color: var(--codeink);
+        padding: 14px 18px;
+        font-family: var(--mono);
+        font-size: 13.5px;
+        line-height: 1.55;
+        overflow: hidden;
+        white-space: pre;
+        font-variant-ligatures: none;
+      }
+      pre .k {
+        color: #9cc7cb;
+      }
+      pre .p {
+        color: #e8a87c;
+      }
+      pre .s {
+        color: #b9d79b;
+      }
+      pre .c {
+        color: #8b8a84;
+        font-style: italic;
+      }
+      .note {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 17px;
+        color: #3a3935;
+        border-left: 2px solid var(--accent2);
+        padding: 2px 0 2px 14px;
+        line-height: 1.42;
+      }
+      .note code {
+        font-style: normal;
+      }
+      .stat {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        border-top: 1px solid var(--ink);
+        padding-top: 8px;
+      }
+      .stat span {
+        font-size: 13.5px;
+        color: var(--muted);
+        line-height: 1.3;
+      }
+      .big {
+        font-family: var(--serif);
+        font-size: 54px;
+        font-weight: 400;
+        line-height: 0.95;
+        letter-spacing: -1.5px;
+      }
+      .tag {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.6px;
+        padding: 0 6px;
+        border: 1px solid var(--accent);
+        border-radius: 2px;
+        color: var(--accent);
+        margin-right: 6px;
+        vertical-align: 1px;
+      }
+      .tag.r {
+        border-color: var(--accent2);
+        color: var(--accent2);
+      }
+      .tag.i {
+        border-color: var(--muted);
+        color: var(--muted);
+      }
+      /* title */
+      .title {
+        background: var(--ink);
+        color: #f3f0e8;
+        justify-content: center;
+      }
+      .title .kicker {
+        color: #e07a5f;
+        margin-bottom: 22px;
+      }
+      .title .kicker::before {
+        content: none;
+      }
+      .title h1 {
+        font-family: var(--serif);
+        font-size: 80px;
+        font-weight: 400;
+        letter-spacing: -2.5px;
+        line-height: 1;
+        max-width: 1050px;
+      }
+      .title .sub {
+        font-size: 23px;
+        color: #b9b5a9;
+        margin-top: 26px;
+        max-width: 800px;
+        line-height: 1.4;
+      }
+      .title .tags {
+        margin-top: 42px;
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.8px;
+        color: #b9b5a9;
+        padding-top: 14px;
+        border-top: 1px solid #4a4a46;
+        max-width: 760px;
+      }
+      .title .foot {
+        color: #8c8a82;
+        border-top-color: #3a3a37;
+      }
+      .title .foot span:last-child {
+        color: #8c8a82;
+      }
+      /* indice della storia */
+      .story {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0 44px;
+        counter-reset: c;
+      }
+      .story div {
+        counter-increment: c;
+        display: flex;
+        gap: 14px;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--rule);
+        font-size: 17px;
+        line-height: 1.35;
+      }
+      .story div::before {
+        content: counter(c, decimal-leading-zero);
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--accent2);
+        padding-top: 4px;
+        min-width: 22px;
+      }
+      .story small {
+        display: block;
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+      /* interattivi */
+      button {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        padding: 7px 14px;
+        border: 1.5px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      button.go {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      button.go:hover {
+        background: #1d4448;
+      }
+      .legend {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .ctwo {
+        display: flex;
+        gap: 28px;
+        min-height: 0;
+        flex: 1;
+      }
+      .ctree {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: auto;
+        max-height: 330px;
+      }
+      .ctree > ul > li > ul {
+        columns: var(--cols, 1);
+        column-gap: 18px;
+      }
+      .cn {
+        white-space: nowrap;
+      }
+      .ctree ul {
+        list-style: none;
+        padding-left: 16px;
+        border-left: 1px solid var(--rule);
+      }
+      .ctree > ul {
+        padding-left: 0;
+        border: 0;
+      }
+      .ctree > ul > li > ul > li {
+        break-inside: avoid;
+      }
+      .ctree li {
+        margin: 3px 0;
+      }
+      .cn {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 1px 7px;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        cursor: pointer;
+      }
+      .legend .cn {
+        cursor: default;
+      }
+      .cn.top {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--paper);
+      }
+      .cn.prim {
+        border-color: var(--muted);
+        color: var(--muted);
+      }
+      .cn.def {
+        background: var(--soft);
+      }
+      .cn.rule {
+        background: var(--soft2);
+        border-color: var(--accent2);
+        color: #7d2412;
+      }
+      .cn.sel {
+        outline: 2px solid var(--accent2);
+      }
+      .xp code.df {
+        display: block;
+        margin: 6px 0 10px;
+        padding: 6px 8px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .plist {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 36px;
+      }
+      .pitem {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .pnum {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--accent2);
+        padding-top: 5px;
+        min-width: 22px;
+      }
+      .pbody {
+        flex: 1;
+        min-width: 0;
+      }
+      .pbody h3 {
+        font-family: var(--serif);
+        font-size: 21px;
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+      .pbody .says {
+        font-size: 14.5px;
+        line-height: 1.4;
+        margin-bottom: 4px;
+      }
+      .pbody .ex {
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .pgo {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+        padding-top: 6px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 6px 11px;
+        border: 1.5px solid var(--ink);
+        cursor: pointer;
+        background: transparent;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .chip.on {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .xp {
+        border-left: 2px solid var(--accent);
+        padding: 4px 0 4px 16px;
+        min-height: 200px;
+        flex: 0 0 330px;
+        width: 330px;
+      }
+      .xp h4 {
+        font-family: var(--serif);
+        font-size: 26px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      .xp p {
+        font-size: 15.5px;
+        line-height: 1.45;
+        margin-bottom: 10px;
+      }
+      .xp .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .pillc {
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 2px 8px;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+      }
+      .pillc.d {
+        background: var(--soft);
+      }
+      .pillc.p {
+        border-color: var(--muted);
+        color: var(--muted);
+      }
+      .demo {
+        display: grid;
+        grid-template-columns: 0.92fr 1.5fr 0.92fr;
+        gap: 14px;
+        flex: 1;
+        min-height: 0;
+      }
+      .demo .pane {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .demo h5 {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+        border-bottom: 1.5px solid var(--ink);
+        padding-bottom: 5px;
+      }
+      .gsvg {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        background: #faf7ef;
+        border: 1px solid var(--rule);
+      }
+      .gsvg text {
+        font-family: var(--sans);
+      }
+      .gsvg .gnew {
+        animation: gpop 0.7s ease;
+      }
+      @keyframes gpop {
+        0% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+      .lst {
+        overflow: auto;
+        overflow-wrap: anywhere;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.35;
+        font-variant-ligatures: none;
+        flex: 1;
+        min-height: 0;
+      }
+      .lst label {
+        display: flex;
+        gap: 7px;
+        align-items: flex-start;
+        padding: 3px 0;
+        border-bottom: 1px solid var(--rule);
+        cursor: pointer;
+      }
+      .lst label.off {
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+      .lst .t {
+        flex: 1;
+      }
+      .lst input {
+        appearance: none;
+        -webkit-appearance: none;
+        flex: none;
+        width: 15px;
+        height: 15px;
+        margin: 1px 0 0;
+        border: 1.5px solid #8a8678;
+        border-radius: 2px;
+        background: #fff;
+        cursor: pointer;
+        position: relative;
+        transition:
+          background 0.12s,
+          border-color 0.12s;
+      }
+      .lst input:hover {
+        border-color: var(--accent);
+      }
+      .lst input:checked {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .lst input:checked::after {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 0.5px;
+        width: 4px;
+        height: 8px;
+        border: solid #fff;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      .lst input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .inf {
+        display: block;
+        padding: 4px 0 4px 8px;
+        border-bottom: 1px solid var(--rule);
+        border-left: 3px solid #2f5f9e;
+        background: #dde6f3;
+        margin-bottom: 2px;
+        animation: pop 0.35s ease;
+      }
+      .inf.swrl {
+        border-left-color: var(--ok);
+        background: #dcebdf;
+      }
+      .inf.swrl b {
+        color: #1f5a38;
+      }
+      .inf b {
+        color: #1f3f73;
+        font-weight: 500;
+      }
+      .inf em {
+        display: block;
+        font-style: normal;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 1px;
+      }
+      .tp {
+        font-family: var(--mono);
+        font-size: 0.86em;
+        padding: 0 5px;
+        margin: 0 5px;
+        border-radius: 2px;
+        background: rgba(26, 26, 28, 0.09);
+        color: #4a463d;
+        white-space: nowrap;
+      }
+      .inf .tp {
+        background: rgba(31, 63, 115, 0.14);
+        color: #1f3f73;
+      }
+      .inf.swrl .tp {
+        background: rgba(31, 90, 56, 0.15);
+        color: #1f5a38;
+      }
+      .inf .it {
+        display: block;
+        font-weight: 500;
+        line-height: 1.45;
+      }
+      .inf .ir {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px 7px;
+        align-items: baseline;
+        margin-top: 4px;
+      }
+      .inf .rk {
+        font-size: 9.5px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 0 5px;
+        border-radius: 2px;
+        background: #2f5f9e;
+        color: #fff;
+      }
+      .inf.swrl .rk {
+        background: var(--ok);
+      }
+      .inf .rnm {
+        font-weight: 500;
+        color: #1f3f73;
+      }
+      .inf.swrl .rnm {
+        color: #1f5a38;
+      }
+      .inf .iw {
+        margin-top: 4px;
+        padding-left: 8px;
+        border-left: 2px solid rgba(26, 26, 28, 0.18);
+      }
+      .inf .iw .wl {
+        font-size: 9.5px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .inf .iw div {
+        margin-top: 1px;
+        color: #4a463d;
+      }
+      .inf .iw .tp {
+        background: rgba(26, 26, 28, 0.08);
+        color: #4a463d;
+      }
+      .gsvg [data-i] {
+        cursor: grab;
+      }
+      .gsvg.drag [data-i] {
+        cursor: grabbing;
+      }
+      .gsvg {
+        touch-action: none;
+        user-select: none;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateX(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .ctl {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 8px 0 0;
+        flex-wrap: wrap;
+      }
+      .ctl .msg {
+        font-size: 13px;
+        color: var(--muted);
+        font-family: var(--sans);
+        flex: 1;
+        min-width: 140px;
+      }
+      .bad {
+        background: var(--accent2);
+        color: #fff;
+        padding: 8px 12px;
+        font-size: 13.5px;
+        line-height: 1.35;
+        margin-top: 8px;
+      }
+      .good {
+        background: var(--soft);
+        color: #1d4448;
+        padding: 8px 12px;
+        font-size: 13.5px;
+        line-height: 1.35;
+        margin-top: 8px;
+      }
+      .rules {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+      .rrow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin-top: 6px;
+      }
+      .rlab {
+        width: 100%;
+        font-size: 10px;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .ttlbox {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        bottom: 48px;
+        max-height: 250px;
+        overflow: auto;
+        z-index: 6;
+        font-size: 12.5px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+      }
+      .ttlbox[hidden] {
+        display: none;
+      }
+      .rchip.ttl {
+        cursor: pointer;
+        text-decoration: underline dotted;
+      }
+      tr.pick {
+        cursor: pointer;
+      }
+      tr.pick:hover td {
+        background: var(--soft);
+      }
+      tr.pick.on td {
+        background: var(--soft);
+        font-weight: 600;
+      }
+      .rchip {
+        font-size: 10.5px;
+        padding: 1px 6px;
+        border-left: 3px solid;
+        border-radius: 2px;
+        white-space: nowrap;
+      }
+      .rchip.owl {
+        background: #dde6f3;
+        border-color: #2f5f9e;
+        color: #1f3f73;
+      }
+      .rchip.swrl {
+        background: #dcebdf;
+        border-color: var(--ok);
+        color: #1f5a38;
+      }
+      #bar {
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        height: 3px;
+        width: 0;
+        background: var(--accent2);
+        transition: width 0.3s ease;
+        z-index: 5;
+      }
+      svg text {
+        font-family: var(--sans);
+      }
+      @media print {
+        @page {
+          size: 1280px 720px;
+          margin: 0;
+        }
+        html,
+        body {
+          background: none;
+        }
+        #deck {
+          position: static;
+          display: block;
+        }
+        #bar {
+          display: none;
+        }
+        .slide {
+          display: flex !important;
+          position: relative;
+          transform: none !important;
+          page-break-after: always;
+          break-after: page;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="deck">
+      <div id="bar"></div>
+
+      <!-- 1 -->
+      <section class="slide title">
+        <div class="kicker">Semantic Web · Progetto</div>
+        <h1>Videogame<br />Ontology</h1>
+        <div class="tags">RDF · OWL 2 · Protégé · HermiT · SWRL</div>
+        <div class="foot">
+          <span>Giuseppe Bellamacina</span
+          ><span>← → per navigare · F schermo intero</span>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="slide">
+        <div class="kicker">I numeri</div>
+        <h2>L'ontologia in numeri</h2>
+        <p class="lead">
+          Pochi fatti scritti, molti dedotti: per ogni fatto che mettiamo nei
+          dati, il reasoner ne aggiunge uno da solo.
+        </p>
+        <div class="body">
+          <div class="col stack" style="flex: 0.9">
+            <div class="grid3" style="gap: 18px 22px">
+              <div class="stat">
+                <div class="big">95</div>
+                <span>giochi, più 28 nuove edizioni</span>
+              </div>
+              <div class="stat">
+                <div class="big">330</div>
+                <span>personaggi</span>
+              </div>
+              <div class="stat">
+                <div class="big">125</div>
+                <span>uccisioni raccontate</span>
+              </div>
+              <div class="stat">
+                <div class="big">51</div>
+                <span>aziende</span>
+              </div>
+              <div class="stat">
+                <div class="big">30</div>
+                <span>piattaforme</span>
+              </div>
+              <div class="stat">
+                <div class="big">14</div>
+                <span>motori di gioco</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Lo schema</h3>
+              <p>
+                <b>81 classi</b>, di cui 46 definite, <b>48 proprietà</b> e
+                <b>15 regole</b> SWRL.
+              </p>
+            </div>
+          </div>
+          <div class="col" style="flex: 1.1">
+            <p
+              style="
+                font-family: var(--mono);
+                font-size: 11px;
+                letter-spacing: 1.3px;
+                text-transform: uppercase;
+                color: var(--muted);
+                margin-bottom: 10px;
+              "
+            >
+              Triple RDF: scritte e dedotte
+            </p>
+            <svg viewBox="0 0 560 250" width="100%" height="250">
+              <g font-size="14" fill="#1a1a1c">
+                <text x="0" y="22">Schema e regole</text>
+                <rect x="0" y="30" width="101" height="30" fill="#26565c" />
+                <text x="108" y="52" font-weight="600">1 554</text>
+
+                <text x="0" y="104">Dati scritti</text>
+                <rect x="0" y="112" width="360" height="30" fill="#5b574d" />
+                <text x="368" y="134" font-weight="600">5 541</text>
+
+                <text x="0" y="186">Dedotto dal reasoner</text>
+                <rect x="0" y="194" width="348" height="30" fill="#2f5f9e" />
+                <text x="356" y="216" font-weight="600">circa 5 300</text>
+              </g>
+            </svg>
+            <div class="note" style="margin-top: 10px">
+              In tutto circa 12 400 triple: 7 100 scritte (dati, schema e
+              regole) e circa 5 300 dedotte. Dei fatti dedotti, circa 1 400 sono
+              tipi nuovi (<i>Antagonist</i>,
+              <i>DeceasedCharacter</i>, <i>LateEntry</i>…) e gli altri sono
+              relazioni nuove: inverse, serie, gruppi, uccisioni.
+            </div>
+          </div>
+        </div>
+        <div class="foot"><span>Videogame Ontology</span><span>2</span></div>
+      </section>
+
+      <!-- 3 -->
+      <section class="slide">
+        <div class="kicker">Il mattone</div>
+        <h2>Una frase di tre parole</h2>
+        <p class="lead">
+          <b>(soggetto, predicato, oggetto)</b>. Ogni fatto dell'ontologia è una
+          tripla,un grafo è un insieme di triple.
+        </p>
+        <div class="body">
+          <div class="col" style="flex: 1.25">
+            <svg viewBox="0 0 640 400" width="100%" height="400">
+              <defs>
+                <marker
+                  id="ar"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto"
+                >
+                  <path d="M0 0L10 5L0 10z" fill="#26565c" />
+                </marker>
+              </defs>
+              <g
+                stroke="#26565c"
+                stroke-width="1.6"
+                fill="none"
+                marker-end="url(#ar)"
+              >
+                <path d="M290 190 L140 60" />
+                <path d="M335 190 L470 60" />
+                <path d="M350 205 L520 205" />
+                <path d="M290 220 L150 330" />
+                <path d="M335 220 L470 330" />
+              </g>
+              <g
+                font-size="13"
+                fill="#6b675e"
+                font-family="IBM Plex Mono, monospace"
+                text-anchor="middle"
+              >
+                <rect x="164" y="114" width="102" height="22" fill="#f3f0e8" />
+                <text x="215" y="129">developedBy</text>
+                <rect x="355" y="114" width="94" height="22" fill="#f3f0e8" />
+                <text x="402" y="129">directedBy</text>
+                <rect x="388" y="194" width="94" height="22" fill="#f3f0e8" />
+                <text x="435" y="209">pegiRating</text>
+                <rect x="181" y="264" width="78" height="22" fill="#f3f0e8" />
+                <text x="220" y="279">sequelOf</text>
+                <rect x="351" y="264" width="102" height="22" fill="#f3f0e8" />
+                <text x="402" y="279">availableOn</text>
+              </g>
+              <g font-size="15" font-weight="600" text-anchor="middle">
+                <rect x="240" y="180" width="150" height="50" fill="#1a1a1c" />
+                <text x="315" y="211" fill="#fff">Fallout 4</text>
+                <rect
+                  x="30"
+                  y="20"
+                  width="200"
+                  height="42"
+                  fill="#fff"
+                  stroke="#26565c"
+                />
+                <text x="130" y="47" fill="#1a1a1c">Bethesda Game Studios</text>
+                <rect
+                  x="430"
+                  y="20"
+                  width="170"
+                  height="42"
+                  fill="#fff"
+                  stroke="#26565c"
+                />
+                <text x="515" y="47" fill="#1a1a1c">Todd Howard</text>
+                <rect
+                  x="525"
+                  y="184"
+                  width="80"
+                  height="42"
+                  fill="#f1ddd5"
+                  stroke="#b8391f"
+                />
+                <text x="565" y="211" fill="#1a1a1c">18</text>
+                <rect
+                  x="40"
+                  y="330"
+                  width="150"
+                  height="42"
+                  fill="#fff"
+                  stroke="#26565c"
+                />
+                <text x="115" y="357" fill="#1a1a1c">Fallout 3</text>
+                <rect
+                  x="420"
+                  y="330"
+                  width="170"
+                  height="42"
+                  fill="#fff"
+                  stroke="#26565c"
+                />
+                <text x="505" y="357" fill="#1a1a1c">PlayStation 4</text>
+              </g>
+            </svg>
+          </div>
+          <div class="col stack">
+            <pre
+              style="font-size: 12.5px"
+            ><span class="c"># Turtle: le stesse triple, in testo</span>
+vg:Fallout_4 <span class="k">vg:developedBy</span> company:Bethesda_Game_Studios .
+vg:Fallout_4 <span class="k">vg:directedBy</span>  person:Todd_Howard .
+vg:Fallout_4 <span class="k">vg:pegiRating</span>  <span class="p">18</span> .
+vg:Fallout_4 <span class="k">vg:sequelOf</span>    vg:Fallout_3 .</pre>
+            <p style="font-size: 15.5px; line-height: 1.5">
+              Nessuna di queste triple dice che
+              <i>Todd Howard è un regista</i> o che
+              <i>Bethesda Game Studios è uno sviluppatore</i>. Per saperlo
+              servono classi e assiomi: il passo successivo.
+            </p>
+            <p style="font-size: 15.5px; margin-bottom: 6px">
+              Tre file separati:
+            </p>
+            <ul class="b sm">
+              <li><b>schema</b>: classi e assiomi, nessun gioco</li>
+              <li><b>regole</b>: le regole SWRL</li>
+              <li><b>dati</b>: solo fatti, nessuna conclusione</li>
+            </ul>
+            <div class="note">Le conclusioni le aggiunge il reasoner.</div>
+          </div>
+        </div>
+        <div class="foot"><span>Videogame Ontology</span><span>3</span></div>
+      </section>
+
+      <!-- 4 -->
+      <section class="slide">
+        <div class="kicker">Le classi</div>
+        <h2>Dare un nome alle cose</h2>
+        <p class="lead">
+          Tredici classi di primo livello, <b>disgiunte</b> a due a due: niente
+          può essere insieme un gioco e una persona.
+        </p>
+        <div class="body" style="flex-direction: column; gap: 12px">
+          <div class="chips" id="chips"></div>
+          <div class="legend">
+            <span class="cn top">primo livello</span>
+            <span class="cn prim">primitiva</span>
+            <span class="cn def">definita (≡)</span>
+            <span class="cn rule">riempita da una regola SWRL</span>
+          </div>
+          <div class="ctwo">
+            <div class="ctree" id="ctree"></div>
+            <div class="xp" id="xp"></div>
+          </div>
+        </div>
+        <div class="foot"><span>Videogame Ontology</span><span>4</span></div>
+      </section>
+
+      <!-- 5 -->
+      <section class="slide">
+        <div class="kicker">Le proprietà</div>
+        <h2>Collegare le cose</h2>
+        <p class="lead">
+          Le proprietà dicono più di un semplice collegamento: ognuna porta con
+          sé una regola di buon senso. Le prossime diapositive le provano una
+          per una.
+        </p>
+        <div class="body" style="flex-direction: column; gap: 10px">
+          <div class="plist">
+            <div class="pitem">
+              <div class="pnum">01</div>
+              <div class="pbody">
+                <h3>Dominio e range</h3>
+                <p class="says">Dà un tipo a chi compare nel fatto</p>
+                <p class="ex">
+                  chi ha <span class="mono">developedBy</span> è un
+                  <span class="mono">VideoGame</span>: il primo GTA è senza tipo
+                  apposta
+                </p>
+              </div>
+              <div class="pgo">diap. 6</div>
+            </div>
+            <div class="pitem">
+              <div class="pnum">02</div>
+              <div class="pbody">
+                <h3>Inversa, transitiva, sottoproprietà</h3>
+                <p class="says">
+                  La direzione opposta viene da sola, la serie si ricostruisce,
+                  un legame specifico ne implica uno generico
+                </p>
+                <p class="ex">
+                  <span class="mono">developedBy</span> ↔
+                  <span class="mono">developerOf</span>;
+                  <span class="mono">sequelOf</span>;
+                  <span class="mono">protagonistOf ⊑ appearsIn</span>
+                </p>
+              </div>
+              <div class="pgo">diap. 7</div>
+            </div>
+            <div class="pitem">
+              <div class="pnum">03</div>
+              <div class="pbody">
+                <h3>Catena</h3>
+                <p class="says">Due archi di fila valgono uno</p>
+                <p class="ex">
+                  <span class="mono"
+                    >hasRemaster ∘ availableOn ⊑ playableOn</span
+                  >
+                </p>
+              </div>
+              <div class="pgo">diap. 8</div>
+            </div>
+            <div class="pitem">
+              <div class="pnum">04</div>
+              <div class="pbody">
+                <h3>Funzionale</h3>
+                <p class="says">Al più un valore</p>
+                <p class="ex">
+                  <span class="mono">pegiRating</span>: due punteggi per Portal
+                  2 sono un errore
+                </p>
+              </div>
+              <div class="pgo">diap. 9</div>
+            </div>
+            <div class="pitem">
+              <div class="pnum">05</div>
+              <div class="pbody">
+                <h3>Asimmetrica e irriflessiva</h3>
+                <p class="says">
+                  Se A lo è di B, B non lo è di A; nessuno lo è di sé stesso
+                </p>
+                <p class="ex">
+                  <span class="mono">developedBy</span>: nessuno sviluppa sé
+                  stesso
+                </p>
+              </div>
+              <div class="pgo">diap. 10</div>
+            </div>
+            <div class="pitem">
+              <div class="pnum">06</div>
+              <div class="pbody">
+                <h3>Disgiunte</h3>
+                <p class="says">
+                  Nessun individuo in due classi, due proprietà non legano la
+                  stessa coppia
+                </p>
+                <p class="ex">
+                  un gioco non è una persona; un remaster non è un prequel
+                </p>
+              </div>
+              <div class="pgo">diap. 11</div>
+            </div>
+            <div class="pitem">
+              <div class="pnum">07</div>
+              <div class="pbody">
+                <h3>Chiave e AllDifferent</h3>
+                <p class="says">
+                  Stesso identificativo, stesso individuo; certi individui sono
+                  tutti diversi
+                </p>
+                <p class="ex">
+                  <span class="mono">hasWikidataId</span> è la chiave di
+                  <span class="mono">VideoGame</span>
+                </p>
+              </div>
+              <div class="pgo">diap. 12</div>
+            </div>
+          </div>
+          <p style="font-size: 13.5px; color: var(--muted)">
+            In tutto 48 object property e 5 datatype property.
+          </p>
+        </div>
+        <div class="foot"><span>Videogame Ontology</span><span>5</span></div>
+      </section>
+
+      <!-- 6 -->
+      <section class="slide" data-demo="tipi">
+        <div class="kicker">Le proprietà · dominio e range</div>
+        <h2>Dominio e range: un tipo gratis</h2>
+        <p class="lead">
+          <code>rdfs:domain</code> e <code>rdfs:range</code> dicono di che tipo
+          sono i due estremi di una proprietà. Chi la usa
+          <b>riceve il tipo</b> senza che nessuno lo scriva: il primo GTA è
+          senza tipo, ma ha uno sviluppatore.
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>6</span></div>
+      </section>
+
+      <!-- 7 -->
+      <section class="slide" data-demo="inv">
+        <div class="kicker">
+          Le proprietà · inversa, transitiva, sottoproprietà
+        </div>
+        <h2>Inversa, transitiva, sottoproprietà</h2>
+        <p class="lead">
+          Tre assiomi sulle <b>relazioni</b>: la direzione opposta viene da sola
+          (<code>inverseOf</code>), la serie si ricostruisce dai capitoli
+          (<code>TransitiveProperty</code>), un legame specifico ne implica uno
+          generico (<code>subPropertyOf</code>).
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>7</span></div>
+      </section>
+
+      <!-- 8 -->
+      <section class="slide" data-demo="catena">
+        <div class="kicker">Le proprietà · catena di proprietà</div>
+        <h2>La catena: due archi valgono uno</h2>
+        <p class="lead">
+          <code>propertyChainAxiom</code>:
+          <i>hasRemaster ∘ availableOn ⊑ playableOn</i>. Se il remaster è uscito
+          su una console, anche il gioco originale ci si può giocare.
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>8</span></div>
+      </section>
+
+      <!-- 9 -->
+      <section class="slide" data-demo="funz">
+        <div class="kicker">Le proprietà · funzionale</div>
+        <h2>Funzionale: al più un valore</h2>
+        <p class="lead">
+          <code>FunctionalProperty</code> non deduce un fatto nuovo:
+          <b>vieta</b>. Due valori diversi per <i>pegiRating</i> sono un errore,
+          e il reasoner dichiara l'ontologia <b>inconsistente</b> (nodo
+          INCONSISTENTE).
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>9</span></div>
+      </section>
+
+      <!-- 10 -->
+      <section class="slide" data-demo="asim">
+        <div class="kicker">Le proprietà · asimmetrica e irriflessiva</div>
+        <h2>Asimmetrica e irriflessiva</h2>
+        <p class="lead">
+          Se A è sviluppato da B, B non può essere sviluppato da A
+          (<code>AsymmetricProperty</code>), e nessuno sviluppa sé stesso
+          (<code>IrreflexiveProperty</code>). Le usano 22 proprietà.
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>10</span></div>
+      </section>
+
+      <!-- 11 -->
+      <section class="slide" data-demo="disg">
+        <div class="kicker">Le proprietà · disgiunzione</div>
+        <h2>Disgiunte: classi e proprietà</h2>
+        <p class="lead">
+          <code>AllDisjointClasses</code> dice che nessun individuo sta in due
+          classi (un gioco non è una persona);
+          <code>propertyDisjointWith</code> che due proprietà non legano la
+          stessa coppia (un remaster non è un prequel).
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>11</span></div>
+      </section>
+
+      <!-- 12 -->
+      <section class="slide" data-demo="chiave">
+        <div class="kicker">Le proprietà · chiave e AllDifferent</div>
+        <h2>Chiave e AllDifferent</h2>
+        <p class="lead">
+          <code>hasKey</code>: due giochi con lo stesso identificativo Wikidata
+          sono <b>lo stesso gioco</b>. <code>AllDifferent</code> dice invece che
+          certi individui sono tutti diversi: se una chiave li fonde,
+          l'ontologia è inconsistente.
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>12</span></div>
+      </section>
+
+      <!-- 13 -->
+      <section class="slide" data-demo="zelda">
+        <div class="kicker">Il reasoner al lavoro</div>
+        <h2>Da un solo fatto, più conclusioni</h2>
+        <p class="lead">
+          Nei dati c'è <b>un'uccisione</b> in
+          <i>The Legend of Zelda: Twilight Princess</i>: Link uccide Ganondorf.
+          Premi <b>Passo</b>: ogni riga a destra nasce dalle righe di sinistra e
+          da una regola. Poi <b>togli una spunta</b> e riparti.
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>13</span></div>
+      </section>
+
+      <!-- 14 -->
+      <section class="slide">
+        <div class="kicker">Il significato</div>
+        <h2>Le classi definite</h2>
+        <p class="lead">
+          Una classe <b>primitiva</b> ha solo condizioni necessarie. Una classe
+          <b>definita</b> (≡) ha condizioni necessarie e <b>sufficienti</b>:
+          chiunque le soddisfi ci finisce dentro, senza che nessuno ce lo metta.
+        </p>
+        <div class="body">
+          <div class="col stack" style="flex: 0.9">
+            <div class="card">
+              <h3>La più semplice</h3>
+              <p class="mono" style="font-size: 15px; line-height: 1.7">
+                DeceasedCharacter ≡<br />&nbsp;&nbsp;Character ⊓
+                ∃victimIn.Killing
+              </p>
+              <p style="margin-top: 8px">
+                «Un personaggio vittima di almeno un'uccisione è un personaggio
+                morto.» È quella che hai appena visto scattare.
+              </p>
+            </div>
+            <pre
+              class="ttl15"
+              id="ttl15"
+              style="font-size: 11.5px; max-height: 215px; overflow: auto"
+            ></pre>
+            <div class="note">
+              46 delle 81 classi sono definite: nessuna ha istanze scritte a
+              mano, si popolano per deduzione.
+            </div>
+          </div>
+          <div class="col" style="flex: 1.2">
+            <table>
+              <tr>
+                <th>Costrutto</th>
+                <th>Esempio</th>
+              </tr>
+              <tr class="pick" data-ttl="PlatformHolder">
+                <td>ruolo da un'inversa</td>
+                <td class="mono">
+                  PlatformHolder ≡ Company ⊓ ∃manufacturerOf.ConsolePlatform
+                </td>
+              </tr>
+              <tr class="pick" data-ttl="FirstPartyGame">
+                <td>classe su classe</td>
+                <td class="mono">
+                  FirstPartyGame ≡ VideoGame ⊓ ∃publishedBy.(PlatformHolder ⊔
+                  ∃subsidiaryOf.PlatformHolder)
+                </td>
+              </tr>
+              <tr class="pick" data-ttl="RecurringCharacter">
+                <td>cardinalità</td>
+                <td class="mono">
+                  RecurringCharacter ≡ Character ⊓ ≥2 appearsIn.VideoGame
+                </td>
+              </tr>
+              <tr class="pick" data-ttl="Pegi18Game">
+                <td>valore di un dato</td>
+                <td class="mono">Pegi18Game ≡ VideoGame ⊓ ∃pegiRating.{18}</td>
+              </tr>
+              <tr class="pick" data-ttl="ClassicGame">
+                <td>intervallo di date</td>
+                <td class="mono">
+                  ClassicGame ≡ VideoGame ⊓ ∃releaseDate.dateTime[&lt;
+                  2005-01-01]
+                </td>
+              </tr>
+              <tr class="pick" data-ttl="TransmediaFranchise">
+                <td>unione</td>
+                <td class="mono">
+                  TransmediaFranchise ≡ Franchise ⊓ ∃adaptedInto.(Film ⊔
+                  TVSeries)
+                </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        <div class="foot"><span>Videogame Ontology</span><span>14</span></div>
+      </section>
+
+      <!-- 15 -->
+      <section class="slide" data-demo="restr">
+        <div class="kicker">Il significato · restrizioni</div>
+        <h2>Le restrizioni, una per una</h2>
+        <p class="lead">
+          Cardinalità (<code>≥2 appearsIn</code>), valore
+          (<code>∃pegiRating.{12}</code>), unione (<code>Film ⊔ TVSeries</code
+          >): ogni costrutto delle classi definite, con un esempio dai dati.
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>15</span></div>
+      </section>
+
+      <!-- 16 -->
+      <section class="slide" data-demo="serie">
+        <div class="kicker">Catene, serie e numeri</div>
+        <h2>Quattro ragionamenti in un colpo</h2>
+        <p class="lead">
+          Transitività (<i>Super Mario Bros. 3 è un terzo capitolo</i>), catena
+          (<i>GTA III si gioca su PS5</i>), numeri e date (<i
+            >è un classico, la PS5 è di nona generazione</i
+          >). Prova a togliere il remaster.
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>16</span></div>
+      </section>
+
+      <!-- 17 -->
+      <section class="slide">
+        <div class="kicker">Quando una classe non basta</div>
+        <h2>Le regole SWRL</h2>
+        <p class="lead">
+          Una classe OWL non sa confrontare due individui: «uno studio
+          <b>diverso</b>», «lo <b>stesso</b> regista». Per questo servono le
+          regole, nella forma sicura (<i>DL-safe</i>) che HermiT applica insieme
+          al resto.
+        </p>
+        <div class="body">
+          <div class="col stack" style="flex: 1.1">
+            <pre><span class="c"># un seguito fatto da un altro studio</span>
+sequelOf(?a, ?b) ^
+developedBy(?a, ?x) ^ developedBy(?b, ?y) ^
+differentFrom(?x, ?y)
+  -&gt; SequelByDifferentStudio(?a)
+
+<span class="c"># un'uccisione diventa una relazione diretta</span>
+victim(?k, ?v) ^ killer(?k, ?a)
+  -&gt; killedBy(?v, ?a)</pre>
+            <p style="font-size: 15px; line-height: 1.5">
+              Halo 4 (343 Industries dopo Bungie), Fallout 3 e Far Cry 2 (da
+              Crytek a Ubisoft) risultano <b>seguiti di un altro studio</b>.
+            </p>
+          </div>
+          <div class="col stack">
+            <div class="card">
+              <h3>Una scelta: al massimo 4 atomi</h3>
+              <p>
+                Ogni regola ha al massimo quattro atomi nel corpo. Se una regola
+                cresce, la si spezza in una di appoggio e una finale.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Un limite che ci ha insegnato qualcosa</h3>
+              <p>
+                Dentro una regola, HermiT <b>non vede</b> ciò che è stato
+                dedotto da una transitività. Per salire da Bethesda a Microsoft,
+                tre livelli, la regola <span class="mono">ParentGroup</span> fa
+                un passo alla volta, ripetendosi.
+              </p>
+            </div>
+            <p style="font-size: 13.5px; color: var(--muted); line-height: 1.5">
+              15 regole in tutto, tra cui
+              <span class="mono">EngineChangeSequel</span>,
+              <span class="mono">ExternalEngine</span>,
+              <span class="mono">ReturningDirector</span>,
+              <span class="mono">DefeatedVillain</span>,
+              <span class="mono">ReturnAfterDeath</span>,
+              <span class="mono">SelfPublished</span>.
+            </p>
+          </div>
+        </div>
+        <div class="foot"><span>Videogame Ontology</span><span>17</span></div>
+      </section>
+
+      <!-- 18 -->
+      <section class="slide" data-demo="fallout">
+        <div class="kicker">Tutto insieme</div>
+        <h2>Fallout 4 su PlayStation 4</h2>
+        <p class="lead">
+          Dai fatti, con inverse, classi definite e regole, il reasoner conclude
+          che
+          <b
+            >Fallout 4 è un gioco first-party Microsoft uscito su una console
+            rivale</b
+          >. Togli un anello della catena.
+        </p>
+        <div class="demo"></div>
+        <div class="foot"><span>Videogame Ontology</span><span>18</span></div>
+      </section>
+
+      <!-- 19 -->
+      <section class="slide title">
+        <div class="kicker">Fine</div>
+        <h1>Grazie</h1>
+        <div class="foot"><span>Giuseppe Bellamacina</span><span>20</span></div>
+      </section>
+    </div>
+
+    <script>
+      /* ---------- classi interattive: albero fino alle foglie ---------- */
+      const TREE = {
+        VideoGame: {
+          k: "top",
+          d: "Un videogioco",
+          c: [
+            "Adaptation",
+            "AuteurGame",
+            "AwardWinner",
+            "ClassicGame",
+            "ExternalEngineGame",
+            "FirstPartyGame",
+            "HistoricalGame",
+            "InHouseEngineGame",
+            "MustPlayGame",
+            "Pegi12Game",
+            "Pegi16Game",
+            "Pegi18Game",
+            "Pegi3Game",
+            "Pegi7Game",
+            "PrequelGame",
+            "Remaster",
+            "ReturnAfterDeathGame",
+            "SciFiGame",
+            "SelfPublishedGame",
+            "SequelGame",
+            "StillPlayable",
+            "ViolentStoryGame",
+          ],
+        },
+        Company: {
+          k: "top",
+          d: "Uno studio, un editore o un gruppo industriale",
+          c: ["Developer", "FoundedByVeterans", "PlatformHolder", "Publisher"],
+        },
+        Person: {
+          k: "top",
+          d: "Una persona reale",
+          c: ["GameDirector", "StudioHead"],
+        },
+        Character: {
+          k: "top",
+          d: "Un personaggio di finzione",
+          c: [
+            "Alien",
+            "Antagonist",
+            "DeceasedCharacter",
+            "HistoricalCharacter",
+            "Human",
+            "Killer",
+            "PlayerCharacter",
+            "Protagonist",
+            "RecurringCharacter",
+            "Synthetic",
+          ],
+        },
+        Platform: {
+          k: "top",
+          d: "Una piattaforma su cui si gioca",
+          c: ["ConsolePlatform", "PCPlatform"],
+        },
+        Franchise: {
+          k: "top",
+          d: "Una serie di giochi",
+          c: [
+            "FranchiseWithStudioChange",
+            "LongRunningFranchise",
+            "TransmediaFranchise",
+          ],
+        },
+        GameEngine: { k: "top", d: "Un motore di gioco", c: [] },
+        Award: {
+          k: "top",
+          d: "Il premio Gioco dell'anno di una cerimonia (The Game Awards, BAFTA, D.I.C.E....)",
+          c: [],
+        },
+        Genre: { k: "top", d: "Un genere", c: [] },
+        GameMode: { k: "top", d: "Una modalità di gioco", c: [] },
+        Killing: {
+          k: "top",
+          d: "Un'uccisione nella trama di un gioco: vittima, assassino e gioco (relazione n-aria)",
+          c: [],
+        },
+        FictionalOrganization: {
+          k: "top",
+          d: "Un'organizzazione del mondo di gioco (per esempio Aperture Science)",
+          c: [],
+        },
+        CreativeWork: {
+          k: "top",
+          d: "Un'opera di un altro medium (romanzo, film, serie TV)",
+          c: ["Comic", "Film", "Novel", "TVSeries", "TabletopGame"],
+        },
+        ConsolePlatform: {
+          k: "prim",
+          d: "Una console",
+          c: [
+            "CurrentGenerationConsole",
+            "NintendoConsole",
+            "PlayStationConsole",
+            "PreviousGenerationConsole",
+            "XboxConsole",
+          ],
+        },
+        PCPlatform: { k: "prim", d: "Un personal computer", c: [] },
+        PlayStationConsole: { k: "prim", d: "Una console PlayStation", c: [] },
+        XboxConsole: { k: "prim", d: "Una console Xbox", c: [] },
+        NintendoConsole: { k: "prim", d: "Una console Nintendo", c: [] },
+        Novel: { k: "prim", d: "Un romanzo", c: [] },
+        Film: { k: "prim", d: "Un film", c: [] },
+        TVSeries: { k: "prim", d: "Una serie televisiva", c: [] },
+        Comic: { k: "prim", d: "Un fumetto", c: [] },
+        TabletopGame: {
+          k: "prim",
+          d: "Un gioco da tavolo o di ruolo cartaceo",
+          c: [],
+        },
+        Human: { k: "prim", d: "Un personaggio umano", c: [] },
+        Alien: {
+          k: "prim",
+          d: "Un personaggio di una specie non umana del mondo di gioco",
+          c: [],
+        },
+        FirstPartyOnRivalConsole: {
+          k: "rule",
+          d: "Un gioco first-party uscito su una console di un altro costruttore",
+          rr: [
+            [
+              "FirstPartyOnRivalConsole",
+              "publishedByGroup(?g, ?h) ^ PlatformHolder(?h) ^ onConsoleOf(?g, ?m) ^ differentFrom(?h, ?m) -> FirstPartyOnRivalConsole(?g)",
+              "Un gioco del gruppo di un costruttore di console, uscito su una console fatta da un altro costruttore.",
+            ],
+          ],
+          c: [],
+        },
+        SequelByDifferentStudio: {
+          k: "rule",
+          d: "Un seguito sviluppato da uno studio diverso",
+          rr: [
+            [
+              "SequelByDifferentStudio",
+              "sequelOf(?a, ?b) ^ developedBy(?a, ?x) ^ developedBy(?b, ?y) ^ differentFrom(?x, ?y) -> SequelByDifferentStudio(?a)",
+              "Un seguito sviluppato da uno studio diverso da quello del capitolo precedente.",
+            ],
+          ],
+          c: [],
+        },
+        EngineChangeSequel: {
+          k: "rule",
+          d: "Un seguito che cambia motore",
+          rr: [
+            [
+              "EngineChangeSequel",
+              "sequelOf(?a, ?b) ^ madeWith(?a, ?x) ^ madeWith(?b, ?y) ^ differentFrom(?x, ?y) -> EngineChangeSequel(?a)",
+              "Un seguito che usa un motore diverso da quello del capitolo precedente.",
+            ],
+          ],
+          c: [],
+        },
+        ExternalEngineGame: {
+          k: "rule",
+          d: "Un gioco fatto con un motore sviluppato da un'altra azienda",
+          rr: [
+            [
+              "ExternalEngine",
+              "madeWith(?g, ?e) ^ engineDevelopedBy(?e, ?m) ^ developedBy(?g, ?d) ^ differentFrom(?m, ?d) -> ExternalEngineGame(?g)",
+              "Un gioco fatto con un motore sviluppato da un'azienda diversa da quella che ha sviluppato il gioco.",
+            ],
+          ],
+          c: [],
+        },
+        SelfPublishedGame: {
+          k: "rule",
+          d: "Un gioco sviluppato e pubblicato dalla stessa azienda",
+          rr: [
+            [
+              "SelfPublished",
+              "developedBy(?g, ?c) ^ publishedBy(?g, ?c) -> SelfPublishedGame(?g)",
+              "Un gioco sviluppato e pubblicato dalla stessa azienda.",
+            ],
+          ],
+          c: [],
+        },
+        InHouseEngineGame: {
+          k: "rule",
+          d: "Un gioco fatto con il motore dello stesso studio",
+          rr: [
+            [
+              "InHouseEngine",
+              "madeWith(?g, ?e) ^ engineDevelopedBy(?e, ?d) ^ developedBy(?g, ?d) -> InHouseEngineGame(?g)",
+              "Un gioco fatto con il motore sviluppato dalla stessa azienda.",
+            ],
+          ],
+          c: [],
+        },
+        ReturningDirectorSequel: {
+          k: "rule",
+          d: "Un seguito con lo stesso regista del predecessore",
+          rr: [
+            [
+              "ReturningDirector",
+              "sequelOf(?a, ?b) ^ directedBy(?a, ?p) ^ directedBy(?b, ?p) -> ReturningDirectorSequel(?a)",
+              "Un seguito diretto dalla stessa persona che ha diretto il capitolo precedente.",
+            ],
+          ],
+          c: [],
+        },
+        DefeatedVillain: {
+          k: "rule",
+          d: "Un antagonista ucciso dal protagonista",
+          rr: [
+            [
+              "DefeatedVillain",
+              "antagonistOf(?v, ?g) ^ protagonistOf(?h, ?g) ^ killedBy(?v, ?h) -> DefeatedVillain(?v)",
+              "Un antagonista ucciso dal protagonista dello stesso gioco è un cattivo sconfitto.",
+            ],
+          ],
+          c: [],
+        },
+        ReturningCharacter: {
+          k: "rule",
+          d: "Un personaggio che ricompare in un gioco uscito dopo quello in cui è stato ucciso",
+          rr: [
+            [
+              "ReturnAfterDeath",
+              "victim(?k, ?c) ^ inGame(?k, ?g) ^ appearsIn(?c, ?h) ^ releasedAfter(?h, ?g) -> ReturningCharacter(?c) ^ ReturnAfterDeathGame(?h)",
+              "Un personaggio ucciso in un gioco e presente in un gioco uscito dopo è un personaggio che ritorna; quel gioco è un gioco con un ritorno dopo la morte.",
+            ],
+          ],
+          c: [],
+        },
+        ReturnAfterDeathGame: {
+          k: "rule",
+          d: "Un gioco uscito dopo la morte di un suo personaggio: prequel, linea temporale alternativa o resurrezione",
+          rr: [
+            [
+              "ReturnAfterDeath",
+              "victim(?k, ?c) ^ inGame(?k, ?g) ^ appearsIn(?c, ?h) ^ releasedAfter(?h, ?g) -> ReturningCharacter(?c) ^ ReturnAfterDeathGame(?h)",
+              "Un personaggio ucciso in un gioco e presente in un gioco uscito dopo è un personaggio che ritorna; quel gioco è un gioco con un ritorno dopo la morte.",
+            ],
+          ],
+          c: [],
+        },
+        CurrentGenerationConsole: {
+          k: "def",
+          d: "Una console della nona generazione, l'attuale",
+          df: "ConsolePlatform ⊓ ∃generation.integer[≥ 9]",
+          c: [],
+        },
+        PreviousGenerationConsole: {
+          k: "def",
+          d: "Una console di ottava generazione o precedente",
+          df: "ConsolePlatform ⊓ ∃generation.integer[≤ 8]",
+          c: [],
+        },
+        ProlificDirector: {
+          k: "def",
+          d: "Chi ha diretto almeno tre giochi",
+          df: "GameDirector ⊓ ≥3 directorOf.VideoGame",
+          c: [],
+        },
+        ProlificDeveloper: {
+          k: "def",
+          d: "Un'azienda che ha sviluppato almeno cinque giochi",
+          df: "Developer ⊓ ≥5 developerOf.VideoGame",
+          c: [],
+        },
+        FirstPartyStudio: {
+          k: "def",
+          d: "Uno studio che è un costruttore di console o una sua controllata",
+          df: "Developer ⊓ (PlatformHolder ⊔ ∃subsidiaryOf.PlatformHolder)",
+          c: [],
+        },
+        HistoricalGame: {
+          k: "def",
+          d: "Un gioco con personaggi realmente esistiti: probabilmente ambientato nel passato",
+          df: "VideoGame ⊓ ∃hasCharacter.HistoricalCharacter",
+          c: [],
+        },
+        SciFiGame: {
+          k: "def",
+          d: "Un gioco con personaggi alieni o sintetici: probabilmente fantascienza",
+          df: "VideoGame ⊓ ∃hasCharacter.(Alien ⊔ Synthetic)",
+          c: [],
+        },
+        PrequelGame: {
+          k: "def",
+          d: "Un gioco la cui storia precede quella di un altro",
+          df: "VideoGame ⊓ ∃prequelOf.VideoGame",
+          c: [],
+        },
+        Synthetic: {
+          k: "def",
+          d: "Un personaggio costruito da qualcuno nel mondo di gioco: un'intelligenza artificiale o un robot",
+          df: "Character ⊓ ∃builtBy.owl:Thing",
+          c: ["RogueAI"],
+        },
+        PlayerCharacter: {
+          k: "def",
+          d: "Un personaggio controllato dal giocatore in almeno un gioco",
+          df: "Character ⊓ ∃playableIn.VideoGame",
+          c: [],
+        },
+        Remaster: {
+          k: "def",
+          d: "La nuova edizione di un altro gioco",
+          df: "VideoGame ⊓ ∃remasterOf.VideoGame",
+          c: [],
+        },
+        GameDirector: {
+          k: "def",
+          d: "Chi ha diretto almeno un gioco",
+          df: "Person ⊓ ∃directorOf.VideoGame",
+          c: ["ProlificDirector"],
+        },
+        StudioHead: {
+          k: "def",
+          d: "Chi guida un'azienda",
+          df: "Person ⊓ ∃heads.Company",
+          c: [],
+        },
+        DeceasedCharacter: {
+          k: "def",
+          d: "Un personaggio ucciso nella trama di un gioco",
+          df: "Character ⊓ ∃victimIn.Killing",
+          c: ["DefeatedVillain", "ReturningCharacter"],
+        },
+        Killer: {
+          k: "def",
+          d: "Un personaggio che ha tolto la vita a qualcuno",
+          df: "Character ⊓ ∃killerIn.Killing",
+          c: ["MultipleKiller"],
+        },
+        Developer: {
+          k: "def",
+          d: "Un'azienda che ha sviluppato almeno un gioco",
+          df: "Company ⊓ ∃developerOf.VideoGame",
+          c: ["FirstPartyStudio", "ProlificDeveloper"],
+        },
+        Publisher: {
+          k: "def",
+          d: "Un'azienda che ha pubblicato almeno un gioco",
+          df: "Company ⊓ ∃publisherOf.VideoGame",
+          c: [],
+        },
+        PlatformHolder: {
+          k: "def",
+          d: "Un'azienda che costruisce console",
+          df: "Company ⊓ ∃manufacturerOf.ConsolePlatform",
+          c: [],
+        },
+        FoundedByVeterans: {
+          k: "def",
+          d: "Un'azienda fondata da chi lavorava per uno sviluppatore",
+          df: "Company ⊓ ∃foundedBy.∃formerEmployeeOf.Developer",
+          c: [],
+        },
+        FirstPartyGame: {
+          k: "def",
+          d: "Un gioco pubblicato da un costruttore di console o da una sua controllata",
+          df: "VideoGame ⊓ ∃publishedBy.(PlatformHolder ⊔ ∃subsidiaryOf.PlatformHolder)",
+          c: ["FirstPartyOnRivalConsole"],
+        },
+        SequelGame: {
+          k: "def",
+          d: "Il seguito di un altro gioco",
+          df: "VideoGame ⊓ ∃sequelOf.VideoGame",
+          c: [
+            "EngineChangeSequel",
+            "LateEntry",
+            "ReturningDirectorSequel",
+            "SequelByDifferentStudio",
+          ],
+        },
+        LateEntry: {
+          k: "def",
+          d: "Almeno il terzo capitolo di una serie",
+          df: "SequelGame ⊓ ∃sequelOf.∃sequelOf.VideoGame",
+          c: [],
+        },
+        ViolentStoryGame: {
+          k: "def",
+          d: "Un gioco nella cui trama qualcuno viene ucciso",
+          df: "VideoGame ⊓ ∃hasKilling.Killing",
+          c: ["FantasyViolenceGame", "RealisticViolenceGame"],
+        },
+        RealisticViolenceGame: {
+          k: "def",
+          d: "Un gioco violento classificato PEGI 16 o 18: violenza realistica, non per minori",
+          df: "ViolentStoryGame ⊓ ∃pegiRating.integer[≥ 16]",
+          c: [],
+        },
+        FantasyViolenceGame: {
+          k: "def",
+          d: "Un gioco violento classificato PEGI 12 o meno: violenza fantasy, adatta ai ragazzi",
+          df: "ViolentStoryGame ⊓ ∃pegiRating.integer[≤ 12]",
+          c: [],
+        },
+        MustPlayGame: {
+          k: "def",
+          d: "Un gioco con almeno 95 su Metacritic",
+          df: "VideoGame ⊓ ∃metacriticScore.integer[≥ 95]",
+          c: [],
+        },
+        AwardWinner: {
+          k: "def",
+          d: "Un gioco che ha vinto un premio",
+          df: "VideoGame ⊓ ∃wonAward.Award",
+          c: [],
+        },
+        StillPlayable: {
+          k: "def",
+          d: "Un gioco giocabile su una console attuale",
+          df: "VideoGame ⊓ ∃playableOn.CurrentGenerationConsole",
+          c: [],
+        },
+        Adaptation: {
+          k: "def",
+          d: "Un gioco tratto da un'opera di un altro medium",
+          df: "VideoGame ⊓ ∃basedOn.CreativeWork",
+          c: [],
+        },
+        AuteurGame: {
+          k: "def",
+          d: "Un gioco diretto da chi guida uno studio",
+          df: "VideoGame ⊓ ∃directedBy.StudioHead",
+          c: [],
+        },
+        LongRunningFranchise: {
+          k: "def",
+          d: "Una serie con almeno tre capitoli",
+          df: "Franchise ⊓ ∃includes.LateEntry",
+          c: [],
+        },
+        TransmediaFranchise: {
+          k: "def",
+          d: "Una serie diventata film o serie TV",
+          df: "Franchise ⊓ ∃adaptedInto.(Film ⊔ TVSeries)",
+          c: [],
+        },
+        FranchiseWithStudioChange: {
+          k: "def",
+          d: "Una serie passata a un altro studio",
+          df: "Franchise ⊓ ∃includes.SequelByDifferentStudio",
+          c: [],
+        },
+        Protagonist: {
+          k: "def",
+          d: "Il protagonista di un gioco",
+          df: "Character ⊓ ∃protagonistOf.VideoGame",
+          c: [],
+        },
+        Antagonist: {
+          k: "def",
+          d: "L'antagonista di un gioco",
+          df: "Character ⊓ ∃antagonistOf.VideoGame",
+          c: [],
+        },
+        RecurringCharacter: {
+          k: "def",
+          d: "Un personaggio presente in almeno due giochi",
+          df: "Character ⊓ ≥2 appearsIn.VideoGame",
+          c: [],
+        },
+        RogueAI: {
+          k: "def",
+          d: "Un'intelligenza artificiale o un robot antagonista",
+          df: "Synthetic ⊓ Antagonist",
+          c: [],
+        },
+        MultipleKiller: {
+          k: "def",
+          d: "Un personaggio che ha ucciso almeno due personaggi",
+          df: "Killer ⊓ ≥2 kills.Character",
+          c: [],
+        },
+        HistoricalCharacter: {
+          k: "def",
+          d: "Un personaggio che interpreta una persona reale",
+          df: "Character ⊓ ∃portrays.Person",
+          c: [],
+        },
+        ClassicGame: {
+          k: "def",
+          d: "Un gioco uscito prima del 2005",
+          df: "VideoGame ⊓ ∃releaseDate.dateTime[< 2005-01-01]",
+          c: ["ClassicStillPlayable"],
+        },
+        ClassicStillPlayable: {
+          k: "def",
+          d: "Un classico precedente al 2005 giocabile oggi su una console attuale",
+          df: "ClassicGame ⊓ StillPlayable",
+          c: [],
+        },
+        Pegi3Game: {
+          k: "def",
+          d: "Un gioco classificato PEGI 3, adatto a tutti",
+          df: "VideoGame ⊓ ∃pegiRating.{3}",
+          c: [],
+        },
+        Pegi7Game: {
+          k: "def",
+          d: "Un gioco classificato PEGI 7",
+          df: "VideoGame ⊓ ∃pegiRating.{7}",
+          c: [],
+        },
+        Pegi12Game: {
+          k: "def",
+          d: "Un gioco classificato PEGI 12",
+          df: "VideoGame ⊓ ∃pegiRating.{12}",
+          c: [],
+        },
+        Pegi16Game: {
+          k: "def",
+          d: "Un gioco classificato PEGI 16",
+          df: "VideoGame ⊓ ∃pegiRating.{16}",
+          c: [],
+        },
+        Pegi18Game: {
+          k: "def",
+          d: "Un gioco classificato PEGI 18, solo per adulti",
+          df: "VideoGame ⊓ ∃pegiRating.{18}",
+          c: [],
+        },
+      };
+      const TOPS = [
+        "VideoGame",
+        "Company",
+        "Person",
+        "Character",
+        "Platform",
+        "Franchise",
+        "GameEngine",
+        "Award",
+        "Genre",
+        "GameMode",
+        "Killing",
+        "FictionalOrganization",
+        "CreativeWork",
+      ];
+      const KIND = {
+        top: "classe di primo livello",
+        prim: "classe primitiva",
+        def: "classe definita (≡)",
+        rule: "classe riempita da una regola SWRL",
+      };
+      const chips = document.getElementById("chips"),
+        ctree = document.getElementById("ctree"),
+        xp = document.getElementById("xp");
+      const below = (n) => TREE[n].c.reduce((a, c) => a + 1 + below(c), 0);
+      function cnode(name) {
+        const li = document.createElement("li");
+        const sp = document.createElement("span");
+        sp.className = "cn " + TREE[name].k;
+        sp.dataset.n = name;
+        sp.textContent = name;
+        li.appendChild(sp);
+        if (TREE[name].c.length) {
+          const ul = document.createElement("ul");
+          TREE[name].c.forEach((c) => ul.appendChild(cnode(c)));
+          li.appendChild(ul);
+        }
+        return li;
+      }
+      function detail(name) {
+        const t = TREE[name];
+        ctree
+          .querySelectorAll(".cn")
+          .forEach((e) => e.classList.toggle("sel", e.dataset.n === name));
+        xp.innerHTML = "";
+        const h = document.createElement("h4");
+        h.textContent = name;
+        xp.appendChild(h);
+        const add = (text, style) => {
+          const p = document.createElement("p");
+          p.textContent = text;
+          if (style) p.style.cssText = style;
+          xp.appendChild(p);
+        };
+        add(
+          KIND[t.k] +
+            (t.c.length ? " · " + below(name) + " sottoclassi" : " · foglia"),
+          "font-size:13px;color:var(--muted)",
+        );
+        add(t.d + ".");
+        if (t.df) {
+          const c = document.createElement("code");
+          c.className = "df";
+          c.textContent = name + " ≡ " + t.df;
+          xp.appendChild(c);
+        }
+        (t.rr || []).forEach(([rn, text, why]) => {
+          add("Si popola con la regola SWRL " + rn + ": " + why);
+          const c = document.createElement("code");
+          c.className = "df";
+          c.textContent = text
+            .replace(" -> ", "\n  -> ")
+            .replace(/ \^ /g, " ^\n");
+          c.style.whiteSpace = "pre-wrap";
+          xp.appendChild(c);
+        });
+      }
+      function pick(top) {
+        [...chips.children].forEach((c) =>
+          c.classList.toggle("on", c.dataset.n === top),
+        );
+        ctree.innerHTML = "";
+        const ul = document.createElement("ul");
+        ul.appendChild(cnode(top));
+        ctree.appendChild(ul);
+        ctree.style.setProperty("--cols", below(top) > 12 ? 3 : 1);
+        detail(top);
+      }
+      ctree.addEventListener("click", (e) => {
+        const sp = e.target.closest(".cn");
+        if (sp) detail(sp.dataset.n);
+      });
+      TOPS.forEach((n) => {
+        const b = document.createElement("button");
+        b.className = "chip";
+        b.textContent = n;
+        b.dataset.n = n;
+        b.onclick = () => pick(n);
+        chips.appendChild(b);
+      });
+      pick("VideoGame");
+
+      /* ---------- mini reasoner ---------- */
+      const V = (t) => typeof t === "string" && t[0] === "?";
+      const nice = (t) => String(t).replace(/_/g, " ");
+      const show = ([s, p, o]) =>
+        nice(s) + "  " + (p === "a" ? "è un" : p) + "  " + nice(o);
+      const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      // subject, predicate (as a small label) and object: names with spaces stay readable
+      const tri = ([s, p, o]) =>
+        "<span class='ts'>" +
+        esc(nice(s)) +
+        "</span><span class='tp'>" +
+        (p === "a" ? "è un" : esc(p)) +
+        "</span><span class='to'>" +
+        esc(nice(o)) +
+        "</span>";
+
+      function matchAtom(atom, fact, b) {
+        const nb = { ...b };
+        for (let k = 0; k < 3; k++) {
+          const p = atom[k],
+            f = fact[k];
+          if (V(p)) {
+            if (p in nb) {
+              if (nb[p] !== f) return null;
+            } else nb[p] = f;
+          } else if (String(p) !== String(f)) return null;
+        }
+        return nb;
+      }
+      function solve(body, facts, bs) {
+        if (!body.length) return bs;
+        const [a, ...rest] = body;
+        let out = [];
+        if (["!=", ">=", "<", "<="].includes(a[1])) {
+          for (const b of bs) {
+            const x = V(a[0]) ? b[a[0]] : a[0],
+              y = V(a[2]) ? b[a[2]] : a[2];
+            const ok =
+              a[1] === "!="
+                ? x !== y
+                : a[1] === ">="
+                  ? Number(x) >= Number(y)
+                  : a[1] === "<="
+                    ? Number(x) <= Number(y)
+                    : String(x) < String(y);
+            if (ok) out.push(b);
+          }
+        } else {
+          for (const b of bs)
+            for (const f of facts) {
+              const nb = matchAtom(a, f.t, b);
+              if (nb) out.push(nb);
+            }
+        }
+        return solve(rest, facts, out);
+      }
+      const inst = (atom, b) => atom.map((x) => (V(x) ? b[x] : x));
+
+      const TTL = {
+        Adaptation:
+          "vg:Adaptation a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:basedOn ;\n      owl:someValuesFrom vg:CreativeWork ] ) ] .",
+        AuteurGame:
+          "vg:AuteurGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:directedBy ;\n      owl:someValuesFrom vg:StudioHead ] ) ] .",
+        AwardWinner:
+          "vg:AwardWinner a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:wonAward ;\n      owl:someValuesFrom vg:Award ] ) ] .",
+        ClassicStillPlayable:
+          "vg:ClassicStillPlayable a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:ClassicGame vg:StillPlayable ) ] .",
+        FantasyViolenceGame:
+          "vg:FantasyViolenceGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:ViolentStoryGame [ a owl:Restriction ;\n      owl:onProperty vg:pegiRating ;\n      owl:someValuesFrom [ a rdfs:Datatype ;\n        owl:onDatatype xsd:integer ;\n        owl:withRestrictions ( [ xsd:maxInclusive 12 ] ) ] ] ) ] .",
+        FirstPartyGame:
+          "vg:FirstPartyGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:publishedBy ;\n      owl:someValuesFrom [ a owl:Class ;\n        owl:unionOf ( vg:PlatformHolder [ a owl:Restriction ;\n          owl:onProperty vg:subsidiaryOf ;\n          owl:someValuesFrom vg:PlatformHolder ] ) ] ] ) ] .",
+        FirstPartyStudio:
+          "vg:FirstPartyStudio a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Developer [ a owl:Class ;\n      owl:unionOf ( vg:PlatformHolder [ a owl:Restriction ;\n        owl:onProperty vg:subsidiaryOf ;\n        owl:someValuesFrom vg:PlatformHolder ] ) ] ) ] .",
+        FoundedByVeterans:
+          "vg:FoundedByVeterans a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Company [ a owl:Restriction ;\n      owl:onProperty vg:foundedBy ;\n      owl:someValuesFrom [ a owl:Restriction ;\n        owl:onProperty vg:formerEmployeeOf ;\n        owl:someValuesFrom vg:Developer ] ] ) ] .",
+        FranchiseWithStudioChange:
+          "vg:FranchiseWithStudioChange a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Franchise [ a owl:Restriction ;\n      owl:onProperty vg:includes ;\n      owl:someValuesFrom vg:SequelByDifferentStudio ] ) ] .",
+        HistoricalGame:
+          "vg:HistoricalGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:hasCharacter ;\n      owl:someValuesFrom vg:HistoricalCharacter ] ) ] .",
+        LongRunningFranchise:
+          "vg:LongRunningFranchise a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Franchise [ a owl:Restriction ;\n      owl:onProperty vg:includes ;\n      owl:someValuesFrom vg:LateEntry ] ) ] .",
+        MultipleKiller:
+          'vg:MultipleKiller a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Killer [ a owl:Restriction ;\n      owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ;\n      owl:onClass vg:Character ;\n      owl:onProperty vg:kills ] ) ] .',
+        MustPlayGame:
+          "vg:MustPlayGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:metacriticScore ;\n      owl:someValuesFrom [ a rdfs:Datatype ;\n        owl:onDatatype xsd:integer ;\n        owl:withRestrictions ( [ xsd:minInclusive 95 ] ) ] ] ) ] .",
+        Pegi12Game:
+          "vg:Pegi12Game a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:hasValue 12 ;\n      owl:onProperty vg:pegiRating ] ) ] .",
+        Pegi16Game:
+          "vg:Pegi16Game a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:hasValue 16 ;\n      owl:onProperty vg:pegiRating ] ) ] .",
+        Pegi18Game:
+          "vg:Pegi18Game a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:hasValue 18 ;\n      owl:onProperty vg:pegiRating ] ) ] .",
+        Pegi3Game:
+          "vg:Pegi3Game a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:hasValue 3 ;\n      owl:onProperty vg:pegiRating ] ) ] .",
+        Pegi7Game:
+          "vg:Pegi7Game a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:hasValue 7 ;\n      owl:onProperty vg:pegiRating ] ) ] .",
+        PlayerCharacter:
+          "vg:PlayerCharacter a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Character [ a owl:Restriction ;\n      owl:onProperty vg:playableIn ;\n      owl:someValuesFrom vg:VideoGame ] ) ] .",
+        PrequelGame:
+          "vg:PrequelGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:prequelOf ;\n      owl:someValuesFrom vg:VideoGame ] ) ] .",
+        PreviousGenerationConsole:
+          "vg:PreviousGenerationConsole a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:ConsolePlatform [ a owl:Restriction ;\n      owl:onProperty vg:generation ;\n      owl:someValuesFrom [ a rdfs:Datatype ;\n        owl:onDatatype xsd:integer ;\n        owl:withRestrictions ( [ xsd:maxInclusive 8 ] ) ] ] ) ] .",
+        ProlificDeveloper:
+          'vg:ProlificDeveloper a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Developer [ a owl:Restriction ;\n      owl:minQualifiedCardinality "5"^^xsd:nonNegativeInteger ;\n      owl:onClass vg:VideoGame ;\n      owl:onProperty vg:developerOf ] ) ] .',
+        ProlificDirector:
+          'vg:ProlificDirector a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:GameDirector [ a owl:Restriction ;\n      owl:minQualifiedCardinality "3"^^xsd:nonNegativeInteger ;\n      owl:onClass vg:VideoGame ;\n      owl:onProperty vg:directorOf ] ) ] .',
+        Protagonist:
+          "vg:Protagonist a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Character [ a owl:Restriction ;\n      owl:onProperty vg:protagonistOf ;\n      owl:someValuesFrom vg:VideoGame ] ) ] .",
+        Publisher:
+          "vg:Publisher a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Company [ a owl:Restriction ;\n      owl:onProperty vg:publisherOf ;\n      owl:someValuesFrom vg:VideoGame ] ) ] .",
+        RealisticViolenceGame:
+          "vg:RealisticViolenceGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:ViolentStoryGame [ a owl:Restriction ;\n      owl:onProperty vg:pegiRating ;\n      owl:someValuesFrom [ a rdfs:Datatype ;\n        owl:onDatatype xsd:integer ;\n        owl:withRestrictions ( [ xsd:minInclusive 16 ] ) ] ] ) ] .",
+        RecurringCharacter:
+          'vg:RecurringCharacter a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Character [ a owl:Restriction ;\n      owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ;\n      owl:onClass vg:VideoGame ;\n      owl:onProperty vg:appearsIn ] ) ] .',
+        Remaster:
+          "vg:Remaster a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:remasterOf ;\n      owl:someValuesFrom vg:VideoGame ] ) ] .",
+        RogueAI:
+          "vg:RogueAI a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Synthetic vg:Antagonist ) ] .",
+        SciFiGame:
+          "vg:SciFiGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:hasCharacter ;\n      owl:someValuesFrom [ a owl:Class ;\n        owl:unionOf ( vg:Alien vg:Synthetic ) ] ] ) ] .",
+        TransmediaFranchise:
+          "vg:TransmediaFranchise a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Franchise [ a owl:Restriction ;\n      owl:onProperty vg:adaptedInto ;\n      owl:someValuesFrom [ a owl:Class ;\n        owl:unionOf ( vg:Film vg:TVSeries ) ] ] ) ] .",
+        Antagonist:
+          "vg:Antagonist a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Character [ a owl:Restriction ;\n      owl:onProperty vg:antagonistOf ;\n      owl:someValuesFrom vg:VideoGame ] ) ] .",
+        ClassicGame:
+          'vg:ClassicGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:releaseDate ;\n      owl:someValuesFrom [ a rdfs:Datatype ;\n        owl:onDatatype xsd:dateTime ;\n        owl:withRestrictions ( [ xsd:maxExclusive "2005-01-01T00:00:00"^^xsd:dateTime ] ) ] ] ) ] .',
+        CurrentGenerationConsole:
+          "vg:CurrentGenerationConsole a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:ConsolePlatform [ a owl:Restriction ;\n      owl:onProperty vg:generation ;\n      owl:someValuesFrom [ a rdfs:Datatype ;\n        owl:onDatatype xsd:integer ;\n        owl:withRestrictions ( [ xsd:minInclusive 9 ] ) ] ] ) ] .",
+        GameDirector:
+          "vg:GameDirector a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Person [ a owl:Restriction ;\n      owl:onProperty vg:directorOf ;\n      owl:someValuesFrom vg:VideoGame ] ) ] .",
+        HistoricalCharacter:
+          "vg:HistoricalCharacter a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Character [ a owl:Restriction ;\n      owl:onProperty vg:portrays ;\n      owl:someValuesFrom vg:Person ] ) ] .",
+        Killer:
+          "vg:Killer a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Character [ a owl:Restriction ;\n      owl:onProperty vg:killerIn ;\n      owl:someValuesFrom vg:Killing ] ) ] .",
+        LateEntry:
+          "vg:LateEntry a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:SequelGame [ a owl:Restriction ;\n      owl:onProperty vg:sequelOf ;\n      owl:someValuesFrom [ a owl:Restriction ;\n        owl:onProperty vg:sequelOf ;\n        owl:someValuesFrom vg:VideoGame ] ] ) ] .",
+        StillPlayable:
+          "vg:StillPlayable a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:playableOn ;\n      owl:someValuesFrom vg:CurrentGenerationConsole ] ) ] .",
+        StudioHead:
+          "vg:StudioHead a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Person [ a owl:Restriction ;\n      owl:onProperty vg:heads ;\n      owl:someValuesFrom vg:Company ] ) ] .",
+        DeceasedCharacter:
+          "vg:DeceasedCharacter a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Character [ a owl:Restriction ;\n      owl:onProperty vg:victimIn ;\n      owl:someValuesFrom vg:Killing ] ) ] .",
+        ViolentStoryGame:
+          "vg:ViolentStoryGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:hasKilling ;\n      owl:someValuesFrom vg:Killing ] ) ] .",
+        Developer:
+          "vg:Developer a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Company [ a owl:Restriction ;\n      owl:onProperty vg:developerOf ;\n      owl:someValuesFrom vg:VideoGame ] ) ] .",
+        Synthetic:
+          "vg:Synthetic a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Character [ a owl:Restriction ;\n      owl:onProperty vg:builtBy ;\n      owl:someValuesFrom owl:Thing ] ) ] .",
+        PlatformHolder:
+          "vg:PlatformHolder a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:Company [ a owl:Restriction ;\n      owl:onProperty vg:manufacturerOf ;\n      owl:someValuesFrom vg:ConsolePlatform ] ) ] .",
+        SequelGame:
+          "vg:SequelGame a owl:Class ;\n  owl:equivalentClass [ a owl:Class ;\n    owl:intersectionOf ( vg:VideoGame [ a owl:Restriction ;\n      owl:onProperty vg:sequelOf ;\n      owl:someValuesFrom vg:VideoGame ] ) ] .",
+        "sequelOf transitiva":
+          "vg:sequelOf a owl:ObjectProperty, owl:TransitiveProperty .",
+        "availableOn ⊑ playableOn":
+          "vg:availableOn rdfs:subPropertyOf vg:playableOn .",
+        "protagonistOf ⊑ appearsIn":
+          "vg:protagonistOf rdfs:subPropertyOf vg:appearsIn .",
+        catena:
+          "vg:playableOn owl:propertyChainAxiom ( vg:hasRemaster vg:availableOn ) .",
+        "pegiRating funzionale":
+          "vg:pegiRating a owl:DatatypeProperty, owl:FunctionalProperty ;\n  rdfs:domain vg:VideoGame ;\n  rdfs:range xsd:integer .",
+        "developedBy asimmetrica":
+          "vg:developedBy a owl:ObjectProperty, owl:AsymmetricProperty .",
+        "developedBy irriflessiva":
+          "vg:developedBy a owl:ObjectProperty, owl:IrreflexiveProperty .",
+        propertyDisjointWith:
+          "vg:remasterOf owl:propertyDisjointWith vg:prequelOf .",
+        hasKey: "vg:VideoGame owl:hasKey ( vg:hasWikidataId ) .",
+        AllDisjointClasses:
+          "[] a owl:AllDisjointClasses ;\n  owl:members ( vg:ConsolePlatform vg:PCPlatform ) .",
+        AllDifferent:
+          "[] a owl:AllDifferent ;\n  owl:distinctMembers ( vg:Dark_Souls vg:Dark_Souls_II vg:Dark_Souls_III ) .\n# nei dati: tutti i giochi, le aziende, i personaggi...",
+        "domain developedBy": "vg:developedBy rdfs:domain vg:VideoGame .",
+        "range developedBy": "vg:developedBy rdfs:range vg:Company .",
+        "domain heads": "vg:heads rdfs:domain vg:Person .",
+        "range heads": "vg:heads rdfs:range vg:Company .",
+        "domain protagonistOf": "vg:protagonistOf rdfs:domain vg:Character .",
+        "range protagonistOf": "vg:protagonistOf rdfs:range vg:VideoGame .",
+      };
+      const ttlFor = (r) => {
+        const n = r.n.trim();
+        if (TTL[n]) return TTL[n];
+        if (r.kind === "inversa") {
+          const [p, q] = r.t.split(" ↔ ");
+          return "vg:" + p + " owl:inverseOf vg:" + q + " .";
+        }
+        return null;
+      };
+      const showTtl = (text, title) => {
+        let box = document.getElementById("ttlbox");
+        if (!box) {
+          box = document.createElement("pre");
+          box.id = "ttlbox";
+          box.className = "ttlbox";
+          box.title = "clicca per chiudere";
+          box.onclick = () => (box.hidden = true);
+          document.querySelector(".slide.active").appendChild(box);
+        }
+        const slide = document.querySelector(".slide.active");
+        if (box.parentNode !== slide) slide.appendChild(box);
+        box.hidden = false;
+        box.textContent = "# " + title + " (Turtle)\n" + text;
+      };
+      const INV = (name, p, q) => ({
+        n: name,
+        kind: "inversa",
+        body: [["?x", p, "?y"]],
+        head: [["?y", q, "?x"]],
+        t: p + " ↔ " + q,
+      });
+      const SCEN = {
+        zelda: {
+          facts: [
+            ["Ganondorf_by_Link_in_Twilight_Princess", "a", "Killing"],
+            ["Ganondorf_by_Link_in_Twilight_Princess", "victim", "Ganondorf"],
+            ["Ganondorf_by_Link_in_Twilight_Princess", "killer", "Link"],
+            [
+              "Ganondorf_by_Link_in_Twilight_Princess",
+              "inGame",
+              "Twilight_Princess",
+            ],
+            ["Twilight_Princess", "pegiRating", 12],
+          ].map((t) => ({ t })),
+          rules: [
+            INV("inversa victim", "victim", "victimIn"),
+            INV("inversa killer", "killer", "killerIn"),
+            INV("inversa inGame", "inGame", "hasKilling"),
+            {
+              n: "DeceasedCharacter",
+              kind: "OWL",
+              t: "≡ Character ⊓ ∃victimIn.Killing",
+              body: [
+                ["?c", "victimIn", "?k"],
+                ["?k", "a", "Killing"],
+              ],
+              head: [["?c", "a", "DeceasedCharacter"]],
+            },
+            {
+              n: "Killer",
+              kind: "OWL",
+              t: "≡ Character ⊓ ∃killerIn.Killing",
+              body: [
+                ["?c", "killerIn", "?k"],
+                ["?k", "a", "Killing"],
+              ],
+              head: [["?c", "a", "Killer"]],
+            },
+            {
+              n: "KillingEvent",
+              kind: "SWRL",
+              t: "victim(?k,?v) ^ killer(?k,?a) → killedBy(?v,?a)",
+              body: [
+                ["?k", "victim", "?v"],
+                ["?k", "killer", "?a"],
+              ],
+              head: [["?v", "killedBy", "?a"]],
+            },
+            {
+              n: "ViolentStoryGame",
+              kind: "OWL",
+              t: "≡ VideoGame ⊓ ∃hasKilling.Killing",
+              body: [
+                ["?g", "hasKilling", "?k"],
+                ["?k", "a", "Killing"],
+              ],
+              head: [["?g", "a", "ViolentStoryGame"]],
+            },
+            {
+              n: "Pegi12Game",
+              kind: "OWL",
+              t: "≡ VideoGame ⊓ ∃pegiRating.{12}",
+              body: [["?g", "pegiRating", 12]],
+              head: [["?g", "a", "Pegi12Game"]],
+            },
+            {
+              n: "FantasyViolenceGame",
+              kind: "OWL",
+              t: "≡ ViolentStoryGame ⊓ ∃pegiRating.integer[≤12]",
+              body: [
+                ["?g", "a", "ViolentStoryGame"],
+                ["?g", "pegiRating", "?n"],
+                ["?n", "<=", 12],
+              ],
+              head: [["?g", "a", "FantasyViolenceGame"]],
+            },
+          ],
+          hint: "Prova: togli la spunta alla riga «inGame Twilight_Princess» (l'uccisione avviene in quel gioco), premi Azzera e poi Tutto. Ganondorf risulta ancora morto, ma Twilight Princess non è più un gioco violento: senza il legame con il gioco, l'uccisione non dice nulla sul gioco. Il gioco ha PEGI 12: la sua è violenza fantasy (FantasyViolenceGame); da PEGI 16 sarebbe realistica.",
+        },
+        serie: {
+          facts: [
+            ["Super_Mario_Bros_3", "sequelOf", "Super_Mario_Bros_2"],
+            ["Super_Mario_Bros_2", "sequelOf", "Super_Mario_Bros"],
+            ["Super_Mario_Bros_3", "belongsTo", "Super_Mario"],
+            ["GTA_III_Definitive_Edition", "remasterOf", "GTA_III"],
+            ["GTA_III_Definitive_Edition", "availableOn", "PlayStation_5"],
+            ["PlayStation_5", "a", "ConsolePlatform"],
+            ["PlayStation_5", "generation", 9],
+            ["GTA_III", "releaseDate", "2001-10-22"],
+          ].map((t) => ({ t })),
+          rules: [
+            {
+              n: "sequelOf transitiva",
+              kind: "OWL",
+              t: "sequelOf è transitiva",
+              body: [
+                ["?a", "sequelOf", "?b"],
+                ["?b", "sequelOf", "?c"],
+              ],
+              head: [["?a", "sequelOf", "?c"]],
+            },
+            {
+              n: "LateEntry",
+              kind: "OWL",
+              t: "≡ SequelGame ⊓ ∃sequelOf.∃sequelOf.VideoGame",
+              body: [
+                ["?g", "sequelOf", "?a"],
+                ["?a", "sequelOf", "?b"],
+              ],
+              head: [["?g", "a", "LateEntry"]],
+            },
+            INV("inversa belongsTo", "belongsTo", "includes"),
+            {
+              n: "LongRunningFranchise",
+              kind: "OWL",
+              t: "≡ Franchise ⊓ ∃includes.LateEntry",
+              body: [
+                ["?f", "includes", "?g"],
+                ["?g", "a", "LateEntry"],
+              ],
+              head: [["?f", "a", "LongRunningFranchise"]],
+            },
+            INV("inversa remasterOf", "remasterOf", "hasRemaster"),
+            {
+              n: "availableOn ⊑ playableOn",
+              kind: "OWL",
+              t: "sottoproprietà",
+              body: [["?g", "availableOn", "?p"]],
+              head: [["?g", "playableOn", "?p"]],
+            },
+            {
+              n: "catena",
+              kind: "OWL",
+              t: "hasRemaster ∘ availableOn ⊑ playableOn",
+              body: [
+                ["?g", "hasRemaster", "?r"],
+                ["?r", "availableOn", "?p"],
+              ],
+              head: [["?g", "playableOn", "?p"]],
+            },
+            {
+              n: "CurrentGenerationConsole",
+              kind: "OWL",
+              t: "≡ ConsolePlatform ⊓ ∃generation.integer[≥9]",
+              body: [
+                ["?p", "a", "ConsolePlatform"],
+                ["?p", "generation", "?n"],
+                ["?n", ">=", 9],
+              ],
+              head: [["?p", "a", "CurrentGenerationConsole"]],
+            },
+            {
+              n: "StillPlayable",
+              kind: "OWL",
+              t: "≡ VideoGame ⊓ ∃playableOn.CurrentGenerationConsole",
+              body: [
+                ["?g", "playableOn", "?p"],
+                ["?p", "a", "CurrentGenerationConsole"],
+              ],
+              head: [["?g", "a", "StillPlayable"]],
+            },
+            {
+              n: "ClassicGame",
+              kind: "OWL",
+              t: "≡ VideoGame ⊓ ∃releaseDate.dateTime[<2005-01-01]",
+              body: [
+                ["?g", "releaseDate", "?d"],
+                ["?d", "<", "2005-01-01"],
+              ],
+              head: [["?g", "a", "ClassicGame"]],
+            },
+            {
+              n: "ClassicStillPlayable",
+              kind: "OWL",
+              t: "≡ ClassicGame ⊓ StillPlayable",
+              body: [
+                ["?g", "a", "ClassicGame"],
+                ["?g", "a", "StillPlayable"],
+              ],
+              head: [["?g", "a", "ClassicStillPlayable"]],
+            },
+          ],
+          hint: "Togli «GTA_III_Definitive_Edition remasterOf GTA_III»: la catena si spezza e GTA III non è più giocabile su una console attuale. Il classico resta classico, perché dipende solo dalla data.",
+        },
+        fallout: {
+          facts: [
+            ["Fallout_4", "publishedBy", "Bethesda_Softworks"],
+            ["Bethesda_Softworks", "subsidiaryOf", "ZeniMax"],
+            ["ZeniMax", "subsidiaryOf", "Xbox_Game_Studios"],
+            ["Xbox_Game_Studios", "subsidiaryOf", "Microsoft"],
+            ["Xbox_One", "a", "ConsolePlatform"],
+            ["Xbox_One", "manufacturedBy", "Microsoft"],
+            ["PlayStation_4", "a", "ConsolePlatform"],
+            ["PlayStation_4", "manufacturedBy", "Sony"],
+            ["Fallout_4", "availableOn", "Xbox_One"],
+            ["Fallout_4", "availableOn", "PlayStation_4"],
+          ].map((t) => ({ t })),
+          rules: [
+            INV("inversa manufacturedBy", "manufacturedBy", "manufacturerOf"),
+            {
+              n: "PlatformHolder",
+              kind: "OWL",
+              t: "≡ Company ⊓ ∃manufacturerOf.ConsolePlatform",
+              body: [
+                ["?c", "manufacturerOf", "?p"],
+                ["?p", "a", "ConsolePlatform"],
+              ],
+              head: [["?c", "a", "PlatformHolder"]],
+            },
+            {
+              n: "PublisherGroup",
+              kind: "SWRL",
+              t: "publishedBy(?g,?c) → publishedByGroup(?g,?c)",
+              body: [["?g", "publishedBy", "?c"]],
+              head: [["?g", "publishedByGroup", "?c"]],
+            },
+            {
+              n: "ParentGroup",
+              kind: "SWRL",
+              t: "publishedByGroup(?g,?c) ^ subsidiaryOf(?c,?p) → publishedByGroup(?g,?p)",
+              body: [
+                ["?g", "publishedByGroup", "?c"],
+                ["?c", "subsidiaryOf", "?p"],
+              ],
+              head: [["?g", "publishedByGroup", "?p"]],
+            },
+            {
+              n: "FirstPartyGame",
+              kind: "OWL",
+              t: "≡ VideoGame ⊓ ∃publishedBy.(PlatformHolder ⊔ ∃subsidiaryOf.PlatformHolder), qui letta sul gruppo",
+              body: [
+                ["?g", "publishedByGroup", "?h"],
+                ["?h", "a", "PlatformHolder"],
+              ],
+              head: [["?g", "a", "FirstPartyGame"]],
+            },
+            {
+              n: "ConsoleMaker",
+              kind: "SWRL",
+              t: "availableOn(?g,?p) ^ ConsolePlatform(?p) ^ manufacturedBy(?p,?m) → onConsoleOf(?g,?m)",
+              body: [
+                ["?g", "availableOn", "?p"],
+                ["?p", "a", "ConsolePlatform"],
+                ["?p", "manufacturedBy", "?m"],
+              ],
+              head: [["?g", "onConsoleOf", "?m"]],
+            },
+            {
+              n: "FirstPartyOnRivalConsole",
+              kind: "SWRL",
+              t: "publishedByGroup(?g,?h) ^ PlatformHolder(?h) ^ onConsoleOf(?g,?m) ^ differentFrom(?h,?m) → FirstPartyOnRivalConsole(?g)",
+              body: [
+                ["?g", "publishedByGroup", "?h"],
+                ["?h", "a", "PlatformHolder"],
+                ["?g", "onConsoleOf", "?m"],
+                ["?h", "!=", "?m"],
+              ],
+              head: [["?g", "a", "FirstPartyOnRivalConsole"]],
+            },
+          ],
+          hint: "Togli «ZeniMax subsidiaryOf Xbox_Game_Studios»: la catena si rompe e Fallout 4 non è più first-party. Mondo aperto: il reasoner non assume che ZeniMax sia di Microsoft solo perché lo sappiamo noi.",
+        },
+        tipi: {
+          facts: [
+            ["GTA_III", "developedBy", "Rockstar_North"],
+            ["Todd_Howard", "heads", "Bethesda_Game_Studios"],
+            ["Link", "protagonistOf", "Twilight_Princess"],
+          ].map((t) => ({ t })),
+          rules: [
+            {
+              n: "domain developedBy",
+              kind: "OWL",
+              t: "domain(developedBy) = VideoGame",
+              body: [["?x", "developedBy", "?y"]],
+              head: [["?x", "a", "VideoGame"]],
+            },
+            {
+              n: "range developedBy",
+              kind: "OWL",
+              t: "range(developedBy) = Company",
+              body: [["?x", "developedBy", "?y"]],
+              head: [["?y", "a", "Company"]],
+            },
+            {
+              n: "domain heads",
+              kind: "OWL",
+              t: "domain(heads) = Person",
+              body: [["?x", "heads", "?y"]],
+              head: [["?x", "a", "Person"]],
+            },
+            {
+              n: "range heads",
+              kind: "OWL",
+              t: "range(heads) = Company",
+              body: [["?x", "heads", "?y"]],
+              head: [["?y", "a", "Company"]],
+            },
+            {
+              n: "domain protagonistOf",
+              kind: "OWL",
+              t: "domain(protagonistOf) = Character",
+              body: [["?x", "protagonistOf", "?y"]],
+              head: [["?x", "a", "Character"]],
+            },
+            {
+              n: "range protagonistOf",
+              kind: "OWL",
+              t: "range(protagonistOf) = VideoGame",
+              body: [["?x", "protagonistOf", "?y"]],
+              head: [["?y", "a", "VideoGame"]],
+            },
+          ],
+          hint: "Togli «GTA_III developedBy Rockstar_North»: GTA III torna senza tipo e Rockstar North non è più una Company. Nessun fatto dice che sono un gioco e uno studio: lo dice solo la proprietà.",
+        },
+        inv: {
+          facts: [
+            ["Dark_Souls", "developedBy", "FromSoftware"],
+            ["Super_Mario_Bros_3", "sequelOf", "Super_Mario_Bros_2"],
+            ["Super_Mario_Bros_2", "sequelOf", "Super_Mario_Bros"],
+            ["Link", "protagonistOf", "Twilight_Princess"],
+          ].map((t) => ({ t })),
+          rules: [
+            {
+              n: "inversa developedBy",
+              kind: "inversa",
+              t: "developedBy ↔ developerOf",
+              body: [["?x", "developedBy", "?y"]],
+              head: [["?y", "developerOf", "?x"]],
+            },
+            {
+              n: "sequelOf transitiva",
+              kind: "OWL",
+              t: "sequelOf è transitiva",
+              body: [
+                ["?a", "sequelOf", "?b"],
+                ["?b", "sequelOf", "?c"],
+              ],
+              head: [["?a", "sequelOf", "?c"]],
+            },
+            {
+              n: "protagonistOf ⊑ appearsIn",
+              kind: "OWL",
+              t: "sottoproprietà",
+              body: [["?c", "protagonistOf", "?g"]],
+              head: [["?c", "appearsIn", "?g"]],
+            },
+          ],
+          hint: "Togli «Super_Mario_Bros_2 sequelOf Super_Mario_Bros»: senza l'anello intermedio la transitività non scatta e il terzo capitolo non risale più al primo.",
+        },
+        catena: {
+          facts: [
+            ["GTA_III_Definitive_Edition", "remasterOf", "GTA_III"],
+            ["GTA_III_Definitive_Edition", "availableOn", "PlayStation_5"],
+          ].map((t) => ({ t })),
+          rules: [
+            {
+              n: "inversa remasterOf",
+              kind: "inversa",
+              t: "remasterOf ↔ hasRemaster",
+              body: [["?x", "remasterOf", "?y"]],
+              head: [["?y", "hasRemaster", "?x"]],
+            },
+            {
+              n: "availableOn ⊑ playableOn",
+              kind: "OWL",
+              t: "sottoproprietà",
+              body: [["?g", "availableOn", "?p"]],
+              head: [["?g", "playableOn", "?p"]],
+            },
+            {
+              n: "catena",
+              kind: "OWL",
+              t: "hasRemaster ∘ availableOn ⊑ playableOn",
+              body: [
+                ["?g", "hasRemaster", "?r"],
+                ["?r", "availableOn", "?p"],
+              ],
+              head: [["?g", "playableOn", "?p"]],
+            },
+          ],
+          hint: "Il remaster è su PS5, l'originale no: ma la catena rende giocabile lì anche l'originale. Togli «remasterOf» e il legame si spezza.",
+        },
+        funz: {
+          facts: [
+            ["Twilight_Princess", "pegiRating", 12],
+            ["Twilight_Princess", "pegiRating", 16],
+            ["Skyward_Sword", "pegiRating", 12],
+          ].map((t) => ({ t })),
+          rules: [
+            {
+              n: "pegiRating funzionale",
+              kind: "OWL",
+              t: "pegiRating è funzionale",
+              body: [
+                ["?g", "pegiRating", "?a"],
+                ["?g", "pegiRating", "?b"],
+                ["?a", "!=", "?b"],
+              ],
+              head: [["?g", "a", "INCONSISTENTE"]],
+            },
+          ],
+          hint: "Togli uno dei due PEGI di Twilight Princess: l'errore sparisce. Per una proprietà tra individui, due valori non sarebbero un errore ma fonderebbero i due valori in uno solo (sameAs).",
+        },
+        asim: {
+          facts: [
+            ["Fallout_4", "developedBy", "Bethesda_Game_Studios"],
+            ["Bethesda_Game_Studios", "developedBy", "Fallout_4"],
+            ["Halo_3", "developedBy", "Halo_3"],
+          ].map((t) => ({ t })),
+          rules: [
+            {
+              n: "developedBy asimmetrica",
+              kind: "OWL",
+              t: "A→B esclude B→A",
+              body: [
+                ["?a", "developedBy", "?b"],
+                ["?b", "developedBy", "?a"],
+                ["?a", "!=", "?b"],
+              ],
+              head: [["?a", "a", "INCONSISTENTE"]],
+            },
+            {
+              n: "developedBy irriflessiva",
+              kind: "OWL",
+              t: "nessuno è sviluppatore di sé",
+              body: [["?a", "developedBy", "?a"]],
+              head: [["?a", "a", "INCONSISTENTE"]],
+            },
+          ],
+          hint: "Due errori distinti: Fallout 4 e Bethesda si sviluppano a vicenda (asimmetria), Halo 3 sviluppa sé stesso (irriflessività). Togli le righe sbagliate.",
+        },
+        disg: {
+          facts: [
+            ["Todd_Howard", "a", "Person"],
+            ["Todd_Howard", "a", "VideoGame"],
+            ["Halo_CE_Anniversary", "remasterOf", "Halo_CE"],
+            ["Halo_CE_Anniversary", "prequelOf", "Halo_CE"],
+          ].map((t) => ({ t })),
+          rules: [
+            {
+              n: "AllDisjointClasses",
+              kind: "OWL",
+              t: "VideoGame, Person, Company… a due a due disgiunte",
+              body: [
+                ["?x", "a", "Person"],
+                ["?x", "a", "VideoGame"],
+              ],
+              head: [["?x", "a", "INCONSISTENTE"]],
+            },
+            {
+              n: "propertyDisjointWith",
+              kind: "OWL",
+              t: "remasterOf e prequelOf disgiunte",
+              body: [
+                ["?a", "remasterOf", "?b"],
+                ["?a", "prequelOf", "?b"],
+              ],
+              head: [["?a", "a", "INCONSISTENTE"]],
+            },
+          ],
+          hint: "Todd Howard non può essere insieme una persona e un gioco; un remaster non può essere anche prequel dello stesso gioco. Togli una riga per coppia e il reasoner torna sereno.",
+        },
+        chiave: {
+          facts: [
+            ["Fallout_4", "hasWikidataId", "Q_esempio"],
+            ["Fallout_4_duplicato", "hasWikidataId", "Q_esempio"],
+            ["Fallout_4", "differentFrom", "Fallout_4_duplicato"],
+          ].map((t) => ({ t })),
+          rules: [
+            {
+              n: "hasKey",
+              kind: "OWL",
+              t: "stesso hasWikidataId → stesso individuo",
+              body: [
+                ["?a", "hasWikidataId", "?i"],
+                ["?b", "hasWikidataId", "?i"],
+                ["?a", "!=", "?b"],
+              ],
+              head: [["?a", "sameAs", "?b"]],
+            },
+            {
+              n: "AllDifferent",
+              kind: "OWL",
+              t: "gli individui dichiarati diversi non si fondono",
+              body: [
+                ["?a", "sameAs", "?b"],
+                ["?a", "differentFrom", "?b"],
+              ],
+              head: [["?a", "a", "INCONSISTENTE"]],
+            },
+          ],
+          hint: "Il duplicato viene fuso con Fallout 4 solo se non lo si è dichiarato diverso. Togli la riga «differentFrom»: resta la fusione, senza errore. Nei dati le serie sono dichiarate AllDifferent, quindi un doppione con lo stesso id sarebbe un errore, non una fusione.",
+        },
+        restr: {
+          facts: [
+            ["Link", "a", "Character"],
+            ["Link", "appearsIn", "Twilight_Princess"],
+            ["Link", "appearsIn", "Skyward_Sword"],
+            ["Twilight_Princess", "a", "VideoGame"],
+            ["Skyward_Sword", "a", "VideoGame"],
+            ["Twilight_Princess", "pegiRating", 12],
+            ["Fallout", "a", "Franchise"],
+            ["Fallout", "adaptedInto", "Fallout_TV_series"],
+            ["Fallout_TV_series", "a", "TVSeries"],
+          ].map((t) => ({ t })),
+          rules: [
+            {
+              n: "RecurringCharacter",
+              kind: "OWL",
+              t: "≡ Character ⊓ ≥2 appearsIn.VideoGame (cardinalità)",
+              body: [
+                ["?c", "a", "Character"],
+                ["?c", "appearsIn", "?g1"],
+                ["?g1", "a", "VideoGame"],
+                ["?c", "appearsIn", "?g2"],
+                ["?g2", "a", "VideoGame"],
+                ["?g1", "!=", "?g2"],
+              ],
+              head: [["?c", "a", "RecurringCharacter"]],
+            },
+            {
+              n: "Pegi12Game",
+              kind: "OWL",
+              t: "≡ VideoGame ⊓ ∃pegiRating.{12} (valore)",
+              body: [
+                ["?g", "a", "VideoGame"],
+                ["?g", "pegiRating", 12],
+              ],
+              head: [["?g", "a", "Pegi12Game"]],
+            },
+            {
+              n: "TransmediaFranchise",
+              kind: "OWL",
+              t: "≡ Franchise ⊓ ∃adaptedInto.(Film ⊔ TVSeries): ramo TVSeries",
+              body: [
+                ["?f", "a", "Franchise"],
+                ["?f", "adaptedInto", "?w"],
+                ["?w", "a", "TVSeries"],
+              ],
+              head: [["?f", "a", "TransmediaFranchise"]],
+            },
+            {
+              n: "TransmediaFranchise ",
+              kind: "OWL",
+              t: "… ramo Film",
+              body: [
+                ["?f", "a", "Franchise"],
+                ["?f", "adaptedInto", "?w"],
+                ["?w", "a", "Film"],
+              ],
+              head: [["?f", "a", "TransmediaFranchise"]],
+            },
+          ],
+          hint: "Togli un'apparizione di Link: con un solo gioco la cardinalità ≥2 non è più soddisfatta. Per l'unione basta uno dei due rami.",
+        },
+      };
+
+      /* ---------- grafo delle deduzioni ---------- */
+      const GW = 570,
+        GH = 450;
+      let GU = 0;
+      const isLit = (x) =>
+        typeof x === "number" || /^\d{4}-\d\d-\d\d/.test(String(x));
+      const short = (t, n = 26) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+      const ruleColor = (r) =>
+        !r ? "#5b574d" : r.kind === "SWRL" ? "#1f5a38" : "#1f3f73";
+      const pkey = (a, b) => (a < b ? a + "\u0001" + b : b + "\u0001" + a);
+
+      function graphOf(given, derived) {
+        const nodes = new Map(),
+          edges = [],
+          seen = new Set();
+        const N = (id) => {
+          if (!nodes.has(id)) nodes.set(id, { id, types: [], attrs: [] });
+          return nodes.get(id);
+        };
+        const add = (t, rule) => {
+          const [s, p, o] = t,
+            k = t.join("|");
+          if (seen.has(k) || [">=", "<", "<=", "!="].includes(p)) return;
+          seen.add(k);
+          if (p === "a") N(s).types.push({ c: o, rule, k });
+          else if (isLit(o)) N(s).attrs.push({ p, v: o, rule, k });
+          else {
+            N(s);
+            N(o);
+            edges.push({ s, p, o, rule, k });
+          }
+        };
+        given.forEach((f) => add(f.t, null));
+        derived.forEach((d) => add(d.t, d.rule));
+        return { nodes: [...nodes.values()], edges };
+      }
+
+      function dims(n, last) {
+        const L = [{ t: short(nice(n.id)), b: 1, c: "#1a1a1c" }];
+        n.types.forEach((x) =>
+          L.push({ t: "è un " + x.c, c: ruleColor(x.rule), n: x.k === last }),
+        );
+        n.attrs.forEach((x) =>
+          L.push({
+            t: x.p + " " + nice(x.v),
+            c: ruleColor(x.rule),
+            n: x.k === last,
+          }),
+        );
+        const sh =
+          L.length > 6
+            ? [...L.slice(0, 5), { t: "… +" + (L.length - 5), c: "#6b675e" }]
+            : L;
+        const w =
+          Math.max(...sh.map((l) => l.t.length * (l.b ? 7.7 : 6.6))) + 18;
+        return {
+          L: sh,
+          w: Math.min(Math.max(w, 80), 200),
+          h: 10 + sh.length * 15,
+        };
+      }
+
+      function layout(g, pos, pinned) {
+        const ids = g.nodes.map((n) => n.id),
+          next = {},
+          spawn = {};
+        const hash = (t) => {
+          let h = 0;
+          for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0;
+          return Math.abs(h);
+        };
+        const fresh = !Object.keys(pos).length;
+        ids.forEach((id, i) => {
+          if (pos[id]) next[id] = { ...pos[id] };
+          else if (fresh) {
+            const a = (i / ids.length) * 2 * Math.PI;
+            next[id] = {
+              x: GW / 2 + Math.cos(a) * 130,
+              y: GH / 2 + Math.sin(a) * 95,
+            };
+            spawn[id] = { ...next[id] };
+          } else {
+            const e = g.edges.find(
+              (e) => (e.s === id && pos[e.o]) || (e.o === id && pos[e.s]),
+            );
+            const b = e
+              ? pos[e.s === id ? e.o : e.s]
+              : { x: GW / 2, y: GH / 2 };
+            const a = ((hash(id) % 360) * Math.PI) / 180;
+            next[id] = { x: b.x + Math.cos(a) * 45, y: b.y + Math.sin(a) * 45 };
+            spawn[id] = { ...b };
+          }
+        });
+        const pairs = [...new Set(g.edges.map((e) => pkey(e.s, e.o)))].map(
+          (k) => k.split("\u0001"),
+        );
+        for (let it = 0; it < 320; it++) {
+          const c = 1 - it / 320,
+            F = {};
+          ids.forEach((id) => (F[id] = { x: 0, y: 0 }));
+          for (let i = 0; i < ids.length; i++)
+            for (let j = i + 1; j < ids.length; j++) {
+              const a = next[ids[i]],
+                b = next[ids[j]];
+              const dx = a.x - b.x,
+                dy = a.y - b.y,
+                d2 = dx * dx + dy * dy + 1,
+                d = Math.sqrt(d2),
+                f = 16000 / d2;
+              F[ids[i]].x += (dx / d) * f;
+              F[ids[i]].y += (dy / d) * f;
+              F[ids[j]].x -= (dx / d) * f;
+              F[ids[j]].y -= (dy / d) * f;
+            }
+          for (let i = 0; i < ids.length; i++)
+            for (let j = i + 1; j < ids.length; j++) {
+              const a = next[ids[i]],
+                b = next[ids[j]],
+                di = g.dims[ids[i]],
+                dj = g.dims[ids[j]];
+              const ox = (di.w + dj.w) / 2 + 18 - Math.abs(a.x - b.x),
+                oy = (di.h + dj.h) / 2 + 14 - Math.abs(a.y - b.y);
+              if (ox > 0 && oy > 0) {
+                // boxes overlap: push apart along the shorter way out
+                if (ox < oy) {
+                  const f = ox * 0.6 * (a.x < b.x ? 1 : -1);
+                  F[ids[i]].x -= f;
+                  F[ids[j]].x += f;
+                } else {
+                  const f = oy * 0.6 * (a.y < b.y ? 1 : -1);
+                  F[ids[i]].y -= f;
+                  F[ids[j]].y += f;
+                }
+              }
+            }
+          pairs.forEach(([s, o]) => {
+            const a = next[s],
+              b = next[o];
+            const dx = b.x - a.x,
+              dy = b.y - a.y,
+              d = Math.sqrt(dx * dx + dy * dy) + 0.01,
+              f = (d - 175) * 0.05;
+            F[s].x += (dx / d) * f;
+            F[s].y += (dy / d) * f;
+            F[o].x -= (dx / d) * f;
+            F[o].y -= (dy / d) * f;
+          });
+          ids.forEach((id) => {
+            if (pinned && pinned.has(id)) return; // dropped by hand: it stays
+            const p = next[id];
+            F[id].x += (GW / 2 - p.x) * 0.012;
+            F[id].y += (GH / 2 - p.y) * 0.012;
+            const m = Math.hypot(F[id].x, F[id].y) || 1,
+              step = Math.min(m, 6 * c + 0.4);
+            const hw = g.dims[id].w / 2 + 6,
+              hh = g.dims[id].h / 2 + 6;
+            p.x = Math.min(GW - hw, Math.max(hw, p.x + (F[id].x / m) * step));
+            p.y = Math.min(GH - hh, Math.max(hh, p.y + (F[id].y / m) * step));
+          });
+        }
+        return { next, spawn };
+      }
+
+      function svgOf(g, P, D, last, uid, lock) {
+        const col = ["#8a8578", "#1f3f73", "#1f5a38"];
+        const ci = (r) => (!r ? 0 : r.kind === "SWRL" ? 2 : 1);
+        let o = "<defs>";
+        col.forEach(
+          (c, i) =>
+            (o +=
+              "<marker id='ar" +
+              i +
+              "-" +
+              uid +
+              "' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='" +
+              c +
+              "'/></marker>"),
+        );
+        o += "</defs>";
+        // fit the drawing to the pane: scale up (at most 1.7x) and centre it
+        let x0 = 1e9,
+          x1 = -1e9,
+          y0 = 1e9,
+          y1 = -1e9;
+        g.nodes.forEach((n) => {
+          const p = P[n.id],
+            d = D[n.id];
+          if (!p) return;
+          x0 = Math.min(x0, p.x - d.w / 2);
+          x1 = Math.max(x1, p.x + d.w / 2);
+          y0 = Math.min(y0, p.y - d.h / 2);
+          y1 = Math.max(y1, p.y + d.h / 2);
+        });
+        const T = lock || {
+          sc: Math.min(
+            1.7,
+            (GW - 24) / (x1 - x0 + 30),
+            (GH - 24) / (y1 - y0 + 30),
+          ),
+          tx: 0,
+          ty: 0,
+        };
+        if (!lock) {
+          T.tx = GW / 2 - (T.sc * (x0 + x1)) / 2;
+          T.ty = GH / 2 - (T.sc * (y0 + y1)) / 2;
+        }
+        g.T = T;
+        o +=
+          "<g transform='translate(" +
+          T.tx +
+          "," +
+          T.ty +
+          ") scale(" +
+          T.sc +
+          ")'>";
+        const groups = {};
+        g.edges.forEach((e) => (groups[pkey(e.s, e.o)] ||= []).push(e));
+        Object.values(groups).forEach((arr) =>
+          arr.forEach((e, i) => {
+            const a = P[e.s],
+              b = P[e.o];
+            if (!a || !b) return;
+            if (e.s === e.o) {
+              // arco su sé stesso: un cappio sopra il nodo
+              const d = D[e.s],
+                c = col[ci(e.rule)],
+                isNew = e.k === last,
+                x1 = a.x + d.w / 4,
+                x2 = a.x - d.w / 4,
+                y = a.y - d.h / 2,
+                h = 34 + i * 12;
+              o +=
+                "<g" +
+                (isNew ? " class='gnew'" : "") +
+                "><path d='M" +
+                x1 +
+                "," +
+                y +
+                " C" +
+                (x1 + h) +
+                "," +
+                (y - h) +
+                " " +
+                (x2 - h) +
+                "," +
+                (y - h) +
+                " " +
+                x2 +
+                "," +
+                y +
+                "' fill='none' stroke='" +
+                c +
+                "' stroke-width='" +
+                (isNew ? 2.6 : 1.3) +
+                "' marker-end='url(#ar" +
+                ci(e.rule) +
+                "-" +
+                uid +
+                ")'/><text x='" +
+                a.x +
+                "' y='" +
+                (y - h * 0.75 - 4) +
+                "' text-anchor='middle' font-size='11' fill='" +
+                c +
+                "' stroke='#faf7ef' stroke-width='3' paint-order='stroke'>" +
+                e.p +
+                "</text></g>";
+              return;
+            }
+            const [lo, hi] = e.s < e.o ? [a, b] : [b, a];
+            const len = Math.hypot(hi.x - lo.x, hi.y - lo.y) || 1;
+            const off = (i - (arr.length - 1) / 2) * 50;
+            const cp = {
+              x: (a.x + b.x) / 2 - ((hi.y - lo.y) / len) * off,
+              y: (a.y + b.y) / 2 + ((hi.x - lo.x) / len) * off,
+            };
+            const clip = (c, t, d) => {
+              const dx = t.x - c.x,
+                dy = t.y - c.y;
+              const k =
+                Math.max(
+                  Math.abs(dx) / (d.w / 2 + 3),
+                  Math.abs(dy) / (d.h / 2 + 3),
+                ) || 1;
+              return { x: c.x + dx / k, y: c.y + dy / k };
+            };
+            const A = clip(a, cp, D[e.s]),
+              B = clip(b, cp, D[e.o]);
+            const m = {
+              x: 0.25 * A.x + 0.5 * cp.x + 0.25 * B.x,
+              y: 0.25 * A.y + 0.5 * cp.y + 0.25 * B.y,
+            };
+            const c = col[ci(e.rule)],
+              isNew = e.k === last;
+            o +=
+              "<g" +
+              (isNew ? " class='gnew'" : "") +
+              "><path d='M" +
+              A.x +
+              "," +
+              A.y +
+              " Q" +
+              cp.x +
+              "," +
+              cp.y +
+              " " +
+              B.x +
+              "," +
+              B.y +
+              "' fill='none' stroke='" +
+              c +
+              "' stroke-width='" +
+              (isNew ? 2.6 : 1.3) +
+              "' marker-end='url(#ar" +
+              ci(e.rule) +
+              "-" +
+              uid +
+              ")'/>" +
+              "<text x='" +
+              m.x +
+              "' y='" +
+              (m.y + 3) +
+              "' text-anchor='middle' font-size='11' fill='" +
+              c +
+              "' stroke='#faf7ef' stroke-width='3' paint-order='stroke'>" +
+              e.p +
+              "</text></g>";
+          }),
+        );
+        g.nodes.forEach((n, ni) => {
+          const p = P[n.id],
+            d = D[n.id];
+          if (!p) return;
+          o +=
+            "<g data-i='" +
+            ni +
+            "'><rect x='" +
+            (p.x - d.w / 2) +
+            "' y='" +
+            (p.y - d.h / 2) +
+            "' width='" +
+            d.w +
+            "' height='" +
+            d.h +
+            "' rx='4' fill='#fff' stroke='#b9b2a2'/>";
+          d.L.forEach((l, i) => {
+            o +=
+              "<text x='" +
+              p.x +
+              "' y='" +
+              (p.y - d.h / 2 + 14 + i * 15) +
+              "' text-anchor='middle' font-size='" +
+              (l.b ? 12.5 : 10.5) +
+              "' fill='" +
+              l.c +
+              "'" +
+              (l.b || l.n ? " font-weight='600'" : "") +
+              (l.n ? " class='gnew'" : "") +
+              ">" +
+              l.t.replace(/&/g, "&amp;").replace(/</g, "&lt;") +
+              "</text>";
+          });
+          o += "</g>";
+        });
+        return o + "</g>";
+      }
+
+      document.querySelectorAll("tr.pick").forEach((tr) => {
+        tr.onclick = () => {
+          document
+            .querySelectorAll("tr.pick")
+            .forEach((x) => x.classList.toggle("on", x === tr));
+          document.getElementById("ttl15").textContent = TTL[tr.dataset.ttl];
+        };
+      });
+      document.getElementById("ttl15").textContent = TTL.DeceasedCharacter;
+      document.querySelectorAll("pre[data-ttl]").forEach((p) => {
+        p.textContent = TTL[p.dataset.ttl];
+      });
+      function mount(sec) {
+        const sc = SCEN[sec.dataset.demo],
+          root = sec.querySelector(".demo");
+        const facts = sc.facts.map((f) => ({ ...f, on: !f.off }));
+        let derived = [];
+        root.innerHTML =
+          "<div class='pane'><h5>Dati scritti</h5><div class='lst' data-f></div><div class='rules'></div></div>" +
+          "<div class='pane'><h5>Il grafo <span style='text-transform:none;letter-spacing:0;font-family:var(--sans)'>· <span style='color:#5b574d'>grigio = scritto</span>, blu e verde = dedotto · trascina i nodi</span></h5><svg class='gsvg' data-g viewBox='0 0 " +
+          GW +
+          " " +
+          GH +
+          "'></svg></div>" +
+          "<div class='pane'><h5>Dedotto dal reasoner <span style='text-transform:none;letter-spacing:0;font-family:var(--sans)'>· <span style='color:#1f3f73'>blu = assioma</span>, <span style='color:#1f5a38'>verde = regola SWRL</span></span></h5><div class='lst' data-d></div>" +
+          "<div data-flag></div><div class='ctl'><button class='go' data-step>Passo</button><button data-all>Tutto</button><button data-reset>Azzera</button><span class='msg' data-msg></span></div></div>";
+        const fl = root.querySelector("[data-f]"),
+          dl = root.querySelector("[data-d]"),
+          msg = root.querySelector("[data-msg]"),
+          flag = root.querySelector("[data-flag]");
+        // the rules at play, as separate blocks: axioms (blue) and SWRL rules (green)
+        const rl = root.querySelector(".rules"),
+          seen = new Set(),
+          rs = sc.rules.filter((r) => !seen.has(r.n) && seen.add(r.n));
+        [
+          [
+            "Assiomi OWL (clic: Turtle)",
+            rs.filter((r) => r.kind !== "SWRL"),
+            "owl",
+          ],
+          ["Regole SWRL", rs.filter((r) => r.kind === "SWRL"), "swrl"],
+        ].forEach(([label, list, cls]) => {
+          if (!list.length) return;
+          const row = document.createElement("div");
+          row.className = "rrow";
+          const h = document.createElement("span");
+          h.className = "rlab";
+          h.textContent = label;
+          row.appendChild(h);
+          list.forEach((r) => {
+            const c = document.createElement("span");
+            c.className = "rchip " + cls;
+            c.textContent = r.n;
+            if (r.t) c.title = r.t;
+            if (ttlFor(r)) {
+              c.classList.add("ttl");
+              c.title =
+                (r.t ? r.t + " · " : "") + "clicca per vedere il Turtle";
+              c.onclick = () => showTtl(ttlFor(r), r.n.trim());
+            }
+            row.appendChild(c);
+          });
+          rl.appendChild(row);
+        });
+        const gs = root.querySelector("[data-g]"),
+          uid = ++GU,
+          pinned = new Set();
+        let P = {},
+          raf = 0,
+          ctx = {},
+          lock = null,
+          drag = null;
+        // move a node by hand: it stays where it is dropped (until Azzera)
+        gs.addEventListener("pointerdown", (e) => {
+          const el = e.target.closest("[data-i]");
+          if (!el || !ctx.g) return;
+          cancelAnimationFrame(raf);
+          drag = ctx.g.nodes[+el.dataset.i].id;
+          pinned.add(drag);
+          lock = { ...ctx.g.T };
+          gs.classList.add("drag");
+          gs.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+        gs.addEventListener("pointermove", (e) => {
+          if (!drag) return;
+          const pt = gs.createSVGPoint();
+          pt.x = e.clientX;
+          pt.y = e.clientY;
+          const q = pt.matrixTransform(gs.getScreenCTM().inverse());
+          P[drag] = {
+            x: (q.x - lock.tx) / lock.sc,
+            y: (q.y - lock.ty) / lock.sc,
+          };
+          gs.innerHTML = svgOf(ctx.g, P, ctx.D, ctx.last, uid, lock);
+        });
+        const drop = () => {
+          if (!drag) return;
+          drag = null;
+          lock = null;
+          gs.classList.remove("drag");
+          gs.innerHTML = svgOf(ctx.g, P, ctx.D, ctx.last, uid);
+        };
+        gs.addEventListener("pointerup", drop);
+        gs.addEventListener("pointercancel", drop);
+        function draw() {
+          const g = graphOf(
+            facts.filter((f) => f.on),
+            derived,
+          );
+          const last = derived.length
+            ? derived[derived.length - 1].t.join("|")
+            : "";
+          const D = {};
+          g.nodes.forEach((n) => (D[n.id] = dims(n, last)));
+          g.dims = D;
+          ctx = { g, D, last };
+          const { next, spawn } = layout(g, P, pinned);
+          const from = {};
+          g.nodes.forEach(
+            (n) => (from[n.id] = P[n.id] || spawn[n.id] || next[n.id]),
+          );
+          cancelAnimationFrame(raf);
+          const t0 = performance.now();
+          const frame = (t) => {
+            const k = Math.min(1, (t - t0) / 550),
+              e = 1 - Math.pow(1 - k, 3);
+            const cur = {};
+            g.nodes.forEach((n) => {
+              const a = from[n.id],
+                b = next[n.id];
+              cur[n.id] = {
+                x: a.x + (b.x - a.x) * e,
+                y: a.y + (b.y - a.y) * e,
+              };
+            });
+            P = cur;
+            gs.innerHTML = g.nodes.length
+              ? svgOf(g, cur, D, last, uid)
+              : "<text x='" +
+                GW / 2 +
+                "' y='" +
+                GH / 2 +
+                "' text-anchor='middle' font-size='13' fill='#6b675e'>Nessun fatto selezionato</text>";
+            if (k < 1) raf = requestAnimationFrame(frame);
+          };
+          raf = requestAnimationFrame(frame);
+        }
+        const all = () => [...facts.filter((f) => f.on), ...derived];
+        const has = (t) =>
+          all().some(
+            (f) =>
+              f.t.length === t.length &&
+              f.t.every((x, i) => String(x) === String(t[i])),
+          );
+
+        function check() {
+          flag.innerHTML = "";
+          const types = {},
+            vals = {};
+          all().forEach((f) => {
+            const [s, p, o] = f.t;
+            if (p === "a") (types[s] = types[s] || new Set()).add(o);
+            (vals[s + "|" + p] = vals[s + "|" + p] || new Set()).add(String(o));
+          });
+          for (const [a, b] of sc.disjoint || [])
+            for (const s in types)
+              if (types[s].has(a) && types[s].has(b)) {
+                flag.innerHTML =
+                  "<div class='bad'><b>Ontologia inconsistente.</b> " +
+                  nice(s) +
+                  " è sia " +
+                  a +
+                  " sia " +
+                  b +
+                  ": due classi disgiunte.</div>";
+                return true;
+              }
+          for (const k in vals) {
+            const p = k.split("|")[1];
+            if ((sc.functional || []).includes(p) && vals[k].size > 1) {
+              flag.innerHTML =
+                "<div class='bad'><b>Ontologia inconsistente.</b> " +
+                nice(k.split("|")[0]) +
+                " ha due valori di " +
+                p +
+                " (" +
+                [...vals[k]].join(" e ") +
+                "), ma " +
+                p +
+                " è funzionale: al più uno.</div>";
+              return true;
+            }
+          }
+          if (sc.disjoint && all().length)
+            flag.innerHTML =
+              "<div class='good'>Consistente: nessun fatto contraddice gli assiomi.</div>";
+          return false;
+        }
+        function render() {
+          fl.innerHTML = "";
+          facts.forEach((f) => {
+            const l = document.createElement("label");
+            l.className = f.on ? "" : "off";
+            const c = document.createElement("input");
+            c.type = "checkbox";
+            c.checked = f.on;
+            c.onchange = () => {
+              f.on = c.checked;
+              derived = [];
+              render();
+            };
+            const t = document.createElement("span");
+            t.className = "t";
+            t.innerHTML = tri(f.t);
+            l.append(c, t);
+            fl.appendChild(l);
+          });
+          dl.innerHTML = "";
+          derived.forEach((d) => {
+            const e = document.createElement("span");
+            e.className = "inf" + (d.rule.kind === "SWRL" ? " swrl" : "");
+            const nm =
+              d.rule.kind === "inversa"
+                ? d.rule.n.replace(/^inversa /, "")
+                : d.rule.n;
+            e.innerHTML =
+              "<b class='it'>" +
+              tri(d.t) +
+              "</b>" +
+              "<em class='ir'><span class='rk'>" +
+              esc(d.rule.kind) +
+              "</span><span class='rnm'>" +
+              esc(nm) +
+              "</span>" +
+              (d.rule.t
+                ? "<span class='rf'>" + esc(d.rule.t) + "</span>"
+                : "") +
+              "</em>" +
+              "<em class='iw'><span class='wl'>da</span>" +
+              d.prem.map((x) => "<div>" + tri(x) + "</div>").join("") +
+              "</em>";
+            dl.appendChild(e);
+          });
+          dl.scrollTop = dl.scrollHeight;
+          draw();
+          check();
+        }
+        function step() {
+          if (check() && sc.rules.length === 0) return false;
+          for (const r of sc.rules) {
+            for (const b of solve(r.body, all(), [{}])) {
+              for (const h of r.head) {
+                const t = inst(h, b);
+                if (!has(t)) {
+                  const prem = r.body
+                    .filter((a) => !["!=", ">=", "<", "<="].includes(a[1]))
+                    .map((a) => inst(a, b));
+                  derived.push({ t, rule: r, prem });
+                  render();
+                  return true;
+                }
+              }
+            }
+          }
+          return false;
+        }
+        root.querySelector("[data-step]").onclick = () => {
+          if (!step())
+            msg.textContent = sc.rules.length
+              ? "Niente di nuovo da dedurre."
+              : "";
+          else msg.textContent = "";
+        };
+        root.querySelector("[data-all]").onclick = () => {
+          let n = 0;
+          while (n++ < 200 && step());
+          if (derived.length == 1)
+            msg.textContent = "1 fatto dedotto. " + sc.hint;
+          else msg.textContent = derived.length + " fatti dedotti. " + sc.hint;
+        };
+        root.querySelector("[data-reset]").onclick = () => {
+          derived = [];
+          pinned.clear();
+          msg.textContent = "";
+          render();
+        };
+        msg.textContent = "";
+        render();
+      }
+      document.querySelectorAll("[data-demo]").forEach(mount);
+
+      /* ---------- navigazione ---------- */
+      const slides = [...document.querySelectorAll(".slide")];
+      slides.forEach((el, k) => {
+        const q = el.querySelector(".kicker");
+        if (q) q.dataset.n = String(k + 1).padStart(2, "0");
+      });
+      let i = Math.max(
+        0,
+        Math.min(
+          slides.length - 1,
+          (parseInt(location.hash.slice(1)) || 1) - 1,
+        ),
+      );
+      function fit() {
+        const s = Math.min(innerWidth / 1280, innerHeight / 720);
+        slides.forEach((el) => {
+          el.style.transform = "scale(" + s + ")";
+        });
+      }
+      function go(n) {
+        i = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((el, k) => el.classList.toggle("active", k === i));
+        history.replaceState(null, "", "#" + (i + 1));
+        document.getElementById("bar").style.width =
+          ((i + 1) / slides.length) * 100 + "%";
+      }
+      addEventListener("keydown", (e) => {
+        if (e.target.closest("button,input")) {
+          if (e.key === " " || e.key === "Enter") return;
+        }
+        if (["ArrowRight", "PageDown", " "].includes(e.key)) {
+          e.preventDefault();
+          go(i + 1);
+        } else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) {
+          e.preventDefault();
+          go(i - 1);
+        } else if (e.key === "Home") go(0);
+        else if (e.key === "End") go(slides.length - 1);
+        else if (e.key === "f" || e.key === "F") {
+          document.fullscreenElement
+            ? document.exitFullscreen()
+            : document.documentElement.requestFullscreen();
+        }
+      });
+      addEventListener("resize", fit);
+      fit();
+      go(i);
+    </script>
+  </body>
+</html>

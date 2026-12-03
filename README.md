@@ -4,7 +4,29 @@
 
 Un progetto di Semantic Web che costruisce e interroga un'ontologia OWL sui videogiochi (dal 2010 ad oggi) tramite un'interfaccia web moderna con grafo di conoscenza interattivo.
 
-## Ontologia
+## Contenuto del repository
+
+Il repository contiene due ontologie indipendenti, con strumenti e dati propri.
+
+| Cartella | Cosa c'è |
+|---|---|
+| `ontology/`, `backend/`, `frontend/` | **Applicazione web.** Ontologia di 107.522 videogiochi (2010-oggi) da Wikidata, interrogata in linguaggio naturale: un LLM genera la query SPARQL, un backend FastAPI la esegue su pyoxigraph e un frontend React mostra il grafo. Il resto di questo README la descrive. |
+| `protege/` | **Ontologia per Protégé.** Un'ontologia OWL 2 più piccola e più profonda, pensata per il ragionamento: 95 giochi (più 28 nuove edizioni), 81 classi di cui 46 definite, 48 object property, 5 datatype property e 15 regole SWRL. I fatti sono quelli di Wikidata e della trama di Wikipedia; le conclusioni (first-party, personaggi che muoiono e ritornano, serie lunghe, classici ancora giocabili…) le ricava il reasoner HermiT. |
+
+Nella cartella `protege/`:
+
+- `schema.ttl`, `regole.ofn` (con `regole.ttl`, lo stesso contenuto in Turtle) e `dati.ttl`: schema, regole SWRL e dati, generati da script Python con rdflib (`generate_schema.py`, `build_data.py`);
+- `videogiochi.ttl`: il file da aprire in Protégé, che importa i tre precedenti;
+- `test/`: cinque casi che rendono l'ontologia inconsistente e un caso di `sameAs` corretto;
+- `fonti/`: il dataset revisionato, le correzioni con le fonti e le risposte di Wikidata; `fetch_wikidata.py` e `research_agent.py` (un agente LangChain che estrae i fatti di trama citando la fonte) li producono;
+- `check_reasoning.py`: lancia HermiT da riga di comando e controlla le deduzioni attese (richiede un Java, impostabile con `JAVA_EXE`);
+- `relazione/relazione.pdf` (sorgenti LaTeX nella stessa cartella) e `presentazione/presentazione.html`: la relazione e la presentazione del progetto;
+- `DEDUZIONI.md`: le deduzioni dell'ontologia, una per una, con fatti, assiomi e regole;
+- `README.md`: i comandi per rigenerare tutto e dove cliccare in Protégé.
+
+Le due ontologie usano lo stesso namespace (`http://www.videogame-ontology.org/ontology#`) ma sono indipendenti: i file di `protege/` non sono usati dall'applicazione web e viceversa.
+
+## Ontologia dell'applicazione web
 
 L'ontologia (TBox in `ontology/videogames.owl`, che importa i moduli di `ontology/schema/`; regole CONSTRUCT in `ontology/rules/`; descritta nella relazione in `docs/relazione`) viene popolata con i dati di Wikidata dal 2010 ad oggi e arricchita da una pipeline di reasoning in un unico script: `ontology/build_ontology.py`. L'output è `ontology/output/videogames_full.owl` (caricato dal backend) e `ontology/output/videogames_full.ttl` (stessa ontologia in Turtle, più leggibile).
 
@@ -166,7 +188,7 @@ Terza modalità accanto a «Fai una domanda» e «Usa i filtri»: si scrive una 
 - **In-memory** (Python dict) per label e tipi derivati dal grafo RDF
 - Risultati null non vengono cachati (permettono retry su Wikipedia)
 
-## Ontologia
+## Ontologia dell'applicazione web: dettaglio
 
 ### Classi
 

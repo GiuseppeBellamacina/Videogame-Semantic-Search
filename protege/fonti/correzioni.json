@@ -1,0 +1,548 @@
+[
+ {
+  "gioco": "Assassin's Creed Origins",
+  "campo": "pegi",
+  "valore": 18,
+  "fonte": "https://www.askaboutgames.com/parents-guide-assassins-creed-origins-pegi-18",
+  "nota": "Wikidata (P908) indica PEGI 12; la classificazione ufficiale è PEGI 18"
+ },
+ {
+  "gioco": "Assassin's Creed Odyssey",
+  "campo": "pegi",
+  "valore": 18,
+  "fonte": "https://pegi.info/search-pegi?q=Assassin%27s+Creed+Odyssey",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: PC/PS4/Xbox One, 05/10/2018"
+ },
+ {
+  "gioco": "Dark Souls II",
+  "campo": "pegi",
+  "valore": 16,
+  "fonte": "https://pegi.info/search-pegi?q=Dark+Souls+II",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: Xbox 360/PS3 14/03/2014, PC 25/04/2014"
+ },
+ {
+  "gioco": "Dark Souls III",
+  "campo": "pegi",
+  "valore": 16,
+  "fonte": "https://pegi.info/search-pegi?q=Dark+Souls",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: PC/PS4/Xbox One, 12/04/2016 (Dark Souls 3)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Echoes of Wisdom",
+  "campo": "pegi",
+  "valore": 7,
+  "fonte": "https://pegi.info/search-pegi?q=Echoes+of+Wisdom",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: Nintendo Switch, 26/09/2024"
+ },
+ {
+  "gioco": "The Legend of Zelda: Four Swords",
+  "campo": "pegi",
+  "valore": 7,
+  "fonte": "https://pegi.info/search-pegi?q=Legend+of+Zelda+Four+Swords",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: Four Swords Anniversary Edition, DSiWare, 28/09/2011"
+ },
+ {
+  "gioco": "The Legend of Zelda: Oracle of Ages",
+  "campo": "pegi",
+  "valore": 7,
+  "fonte": "https://pegi.info/search-pegi?q=Oracle+of+Ages",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: Nintendo 3DS Virtual Console, 30/05/2013"
+ },
+ {
+  "gioco": "Dispatch",
+  "campo": "pegi",
+  "valore": 18,
+  "fonte": "https://pegi.info/search-pegi?q=Dispatch",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: Dispatch Deluxe Edition (physical, U&I Entertainment), PS5/Switch 2, pre-release 25/10/2026"
+ },
+ {
+  "gioco": "Halo 5: Guardians",
+  "campo": "pegi",
+  "valore": 16,
+  "fonte": "https://pegi.info/search-pegi?q=Halo+5",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: Xbox One, 27/10/2015"
+ },
+ {
+  "gioco": "Far Cry New Dawn",
+  "campo": "pegi",
+  "valore": 18,
+  "fonte": "https://pegi.info/search-pegi?q=Far+Cry+New+Dawn",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: PC/PS4/Xbox One, 15/02/2019"
+ },
+ {
+  "gioco": "New Super Mario Bros.",
+  "campo": "pegi",
+  "valore": 3,
+  "fonte": "https://pegi.info/search-pegi?q=New+Super+Mario+Bros",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: Nintendo DS, 30/06/2006 (original)"
+ },
+ {
+  "gioco": "The Legend of Zelda",
+  "campo": "pegi",
+  "valore": 3,
+  "fonte": "https://pegi.info/search-pegi?q=The+Legend+of+Zelda+NES",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: The Legend of Zelda NES Classic, Game Boy Advance, 09/07/2004 (first PEGI-rated release found)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Majora's Mask",
+  "campo": "pegi",
+  "valore": 12,
+  "fonte": "https://pegi.info/search-pegi?q=Majora%27s+Mask",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: Wii Virtual Console, 03/04/2009 (first PEGI-rated release found)"
+ },
+ {
+  "gioco": "The Legend of Zelda: The Minish Cap",
+  "campo": "pegi",
+  "valore": 3,
+  "fonte": "https://pegi.info/search-pegi?q=Minish+Cap",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: Game Boy Advance, 12/11/2004 (original)"
+ },
+ {
+  "gioco": "Zelda II: The Adventure of Link",
+  "campo": "pegi",
+  "valore": 3,
+  "fonte": "https://pegi.info/search-pegi?q=Adventure+of+Link",
+  "nota": "assente o ambiguo su Wikidata; classificazione di: Game Boy Advance (NES Classic), 07/01/2005 (first PEGI-rated release found)"
+ },
+ {
+  "gioco": "The Legend of Zelda: A Link to the Past",
+  "campo": "seguito_di",
+  "valore": [
+   "Zelda II: The Adventure of Link"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Link's Awakening",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: A Link to the Past"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Ocarina of Time",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Link's Awakening"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Oracle of Seasons",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Majora's Mask"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Oracle of Ages",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Oracle of Seasons"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Four Swords",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Oracle of Ages"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: The Wind Waker",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Four Swords"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Four Swords Adventures",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: The Wind Waker"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: The Minish Cap",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Four Swords Adventures"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Twilight Princess",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: The Minish Cap"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Skyward Sword",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Spirit Tracks"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: A Link Between Worlds",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Skyward Sword"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Tri Force Heroes",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: A Link Between Worlds"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Breath of the Wild",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Tri Force Heroes"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Echoes of Wisdom",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Tears of the Kingdom"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Super Mario Bros. 2",
+  "campo": "seguito_di",
+  "valore": [
+   "Super Mario Bros."
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Super_Mario",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Super Mario Bros. 3",
+  "campo": "seguito_di",
+  "valore": [
+   "Super Mario Bros. 2"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Super_Mario",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Super Mario World",
+  "campo": "seguito_di",
+  "valore": [
+   "Super Mario Bros. 3"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Super_Mario",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Super Mario 64",
+  "campo": "seguito_di",
+  "valore": [
+   "Super Mario World"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Super_Mario",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Super Mario Sunshine",
+  "campo": "seguito_di",
+  "valore": [
+   "Super Mario 64"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Super_Mario",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "New Super Mario Bros.",
+  "campo": "seguito_di",
+  "valore": [
+   "Super Mario Sunshine"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Super_Mario",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Super Mario Galaxy",
+  "campo": "seguito_di",
+  "valore": [
+   "New Super Mario Bros."
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Super_Mario",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Super Mario 3D Land",
+  "campo": "seguito_di",
+  "valore": [
+   "Super Mario Galaxy 2"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Super_Mario",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Super Mario Odyssey",
+  "campo": "seguito_di",
+  "valore": [
+   "Super Mario 3D World"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Super_Mario",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Super Mario Bros. Wonder",
+  "campo": "seguito_di",
+  "valore": [
+   "Super Mario Odyssey"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Super_Mario",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Fallout: New Vegas",
+  "campo": "seguito_di",
+  "valore": [
+   "Fallout 3"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Fallout_(franchise)",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "Fallout 76",
+  "campo": "seguito_di",
+  "valore": [
+   "Fallout 4"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Fallout_(franchise)",
+  "nota": "capitolo precedente della serie in ordine di uscita (Wikidata non indica il predecessore)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Twilight Princess",
+  "campo": "uccisioni",
+  "valore": [
+   [
+    "Zant",
+    "Midna"
+   ],
+   [
+    "Ganondorf",
+    "Link"
+   ]
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Twilight_Princess",
+  "nota": "Link eventually knocks Ganondorf off his horse, before dueling him sword to sword on foot and eventually running the Master Sword through Ganondorf's chest."
+ },
+ {
+  "gioco": "Halo: Reach",
+  "campo": "prequel_di",
+  "valore": [
+   "Halo: Combat Evolved"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Halo:_Reach",
+  "nota": "It is the sixth installment in the Halo series, and a direct prequel to Halo: Combat Evolved."
+ },
+ {
+  "gioco": "Grand Theft Auto: San Andreas",
+  "campo": "prequel_di",
+  "valore": [
+   "Grand Theft Auto III"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Grand_Theft_Auto:_San_Andreas",
+  "nota": "ambientato nel 1992 (\"state of San Andreas ... in 1992\"), prima del 2001 di Grand Theft Auto III; Catalina, antagonista di III, vi compare: \"Dan Houser enjoyed the inclusion of III's antagonist Catalina in San Andreas\""
+ },
+ {
+  "gioco": "The Legend of Zelda: Phantom Hourglass",
+  "campo": "seguito_di",
+  "valore": [
+   "The Legend of Zelda: Twilight Princess"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+  "nota": "capitolo precedente in ordine di uscita (2006 -> 2007); nella storia Phantom Hourglass continua The Wind Waker, come indica Wikidata"
+ },
+ {
+  "gioco": "The Legend of Zelda",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda_(video_game)",
+  "nota": "It is set in the fantasy land of Hyrule and centers on an elf-like boy named Link, who aims to collect the eight fragments of the Triforce of Wisdom to rescue Princess Zelda from Ganon."
+ },
+ {
+  "gioco": "Zelda II: The Adventure of Link",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Zelda_II:_The_Adventure_of_Link",
+  "nota": "The Adventure of Link is a direct sequel to the original The Legend of Zelda, again involving the protagonist Link, on a quest to save Princess Zelda, who has fallen under a sleeping spell."
+ },
+ {
+  "gioco": "The Legend of Zelda: A Link to the Past",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_A_Link_to_the_Past",
+  "nota": "Before the events of the game, the descendants of the Seven Sages who imprisoned Ganon are captured, Princess Zelda included, and, one by one, sent to the Dark World."
+ },
+ {
+  "gioco": "The Legend of Zelda: Ocarina of Time",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Ocarina_of_Time",
+  "nota": "Link also meets Princess Zelda, who is under the watch of her Sheikah caretaker, Impa, and encounters the King of the Gerudo, Ganondorf."
+ },
+ {
+  "gioco": "The Legend of Zelda: Four Swords",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_A_Link_to_the_Past_and_Four_Swords",
+  "nota": "After Zelda explains its history and the evil sorcerer sealed within it, the sorcerer named Vaati breaks free, capturing Zelda to marry her."
+ },
+ {
+  "gioco": "The Legend of Zelda: The Wind Waker",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_The_Wind_Waker",
+  "nota": "Aided by allies including pirate captain Tetra – an incarnation of Princess Zelda – and a talking sailboat named the King of Red Lions, Link sails the ocean, explores islands, and traverses dungeons to acquire the power necessary to defeat Ganon."
+ },
+ {
+  "gioco": "The Legend of Zelda: Four Swords Adventures",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Four_Swords_Adventures",
+  "nota": "=== Story === Fearing that Vaati's seal is weakening, which has caused strange happenings through Hyrule, Princess Zelda summons Link as a guard while she and the Shrine Maidens open the portal to the Four Sword Sanctuary."
+ },
+ {
+  "gioco": "The Legend of Zelda: The Minish Cap",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_The_Minish_Cap",
+  "nota": "In the present, Link accompanies his childhood friend Princess Zelda to the Picori Festival to deliver a sword for the sword fighting champion who gets to touch the Picori Sword."
+ },
+ {
+  "gioco": "The Legend of Zelda: Twilight Princess",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Twilight_Princess",
+  "nota": "She guides him to Princess Zelda, who explains that Zant, the usurper king of the Twili, invaded Hyrule Castle and forced her to surrender."
+ },
+ {
+  "gioco": "The Legend of Zelda: Phantom Hourglass",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Phantom_Hourglass",
+  "nota": "Link's journey to save his friend Tetra from the story's primary antagonist, Bellum (Tetra è l'incarnazione di Zelda: \"pirate captain Tetra – an incarnation of Princess Zelda\", pagina di The Wind Waker)"
+ },
+ {
+  "gioco": "The Legend of Zelda: Spirit Tracks",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Spirit_Tracks",
+  "nota": "Set a century after the events of Phantom Hourglass, the storyline follows a new Link and the great-great-granddaughter of Tetra, Princess Zelda, as they explore the land of New Hyrule to prevent the awakening of the Demon King Malladus."
+ },
+ {
+  "gioco": "The Legend of Zelda: Skyward Sword",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Skyward_Sword",
+  "nota": "The series main protagonist Link, a resident of a floating town called Skyloft, sets out to rescue his childhood friend Zelda after she is kidnapped and brought to the abandoned lands below the clouds."
+ },
+ {
+  "gioco": "The Legend of Zelda: A Link Between Worlds",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_A_Link_Between_Worlds",
+  "nota": "Players assume the role of Link, who sets out to restore peace to the kingdom of Hyrule after the evil sorcerer Yuga captures Princess Zelda and escapes through a rift into the parallel world of Lorule."
+ },
+ {
+  "gioco": "The Legend of Zelda: Breath of the Wild",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Breath_of_the_Wild",
+  "nota": "Set near the end of the Zelda timeline, it follows Link as he sets out to save Princess Zelda and prevent Calamity Ganon from destroying the world."
+ },
+ {
+  "gioco": "The Legend of Zelda: Tears of the Kingdom",
+  "campo": "altri_personaggi",
+  "valore": [
+   "Zelda"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Tears_of_the_Kingdom",
+  "nota": "The player controls Link as he searches for Princess Zelda and fights to prevent Ganondorf from destroying Hyrule."
+ },
+ {
+  "gioco": "The Legend of Zelda: Breath of the Wild",
+  "campo": "premi",
+  "valore": [
+   "The Game Awards - Game of the Year",
+   "D.I.C.E. Awards - Game of the Year",
+   "Japan Game Awards - Grand Award"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Golden_Joystick_Awards",
+  "nota": "ai Golden Joystick 2017 ha vinto solo 'Nintendo Game of the Year' e 'Best Audio', non il premio Ultimate Game of the Year"
+ },
+ {
+  "gioco": "The Legend of Zelda: Ocarina of Time",
+  "campo": "premi",
+  "valore": [
+   "D.I.C.E. Awards - Game of the Year"
+  ],
+  "fonte": "https://en.wikipedia.org/wiki/Japan_Game_Awards",
+  "nota": "ai 3rd CESA Awards (1999) ha vinto solo il premio di categoria Programming, non il Grand Award"
+ }
+]

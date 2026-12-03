@@ -1,0 +1,238 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1.5em
+\sloppy
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=1pt,topsep=3pt}
+\graphicspath{{figure/}}
+% le figure stanno in cima alle pagine con il testo, non su pagine di sole figure
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.12}\renewcommand{\floatpagefraction}{0.8}
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{black!4},frame=single,rulecolor=\color{black!25},
+  breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=4pt}
+
+\newcommand{\screenshot}[4][0.85\linewidth]{%
+  \begin{figure}[htbp]\centering
+  \IfFileExists{figure/#2.png}{\includegraphics[width=#1]{#2}}%
+    {\fbox{\parbox{0.92\linewidth}{\small\textbf{Screenshot da inserire:} \texttt{figure/\detokenize{#2}.png}\par\smallskip\textit{Come ottenerlo.} #4}}}%
+  \caption{#3}\label{fig:#2}
+  \end{figure}}
+\newcommand{\cls}[1]{\textsf{#1}}
+\newcommand{\prop}[1]{\textit{#1}}
+\input{numeri}
+\input{controlli}
+
+\title{\textbf{Videogame Ontology}\\[2pt]\large}
+\author{Giuseppe Bellamacina}
+\date{Corso di Semantic Web --- \today}
+
+\begin{document}
+\maketitle
+
+\section{Struttura dell'ontologia}
+
+L'ontologia descrive i videogiochi: giochi, aziende, persone, personaggi, piattaforme e serie. È divisa in tre file: lo \emph{schema} (classi, proprietà e assiomi, senza individui), le \emph{regole} SWRL e i \emph{dati} (solo fatti asseriti). Il reasoner unisce i tre file e ricava il resto.
+
+Schema e regole sono generati da uno script Python con rdflib (\texttt{generate\_schema.py}) a partire da tabelle con una riga per elemento. Dalle stesse tabelle ricavo le appendici di questa relazione. Per cambiare l'ontologia modifico una riga e rigenero. Ho ragionato con HermiT in Protégé. L'ontologia ha \nClassi{} classi (di cui \nDefinite{} definite), \nObjProp{} object property, \nDataProp{} datatype property e \nRegole{} regole, e descrive \nGiochi{} giochi.
+
+\section{Classi}\label{sec:classi}
+
+Ho iniziato dalle \nTop{} classi di primo livello, disgiunte a due a due: \cls{VideoGame}, \cls{Company}, \cls{Person}, \cls{Character}, \cls{Platform}, \cls{Franchise}, \cls{GameEngine}, \cls{Award}, \cls{Genre}, \cls{GameMode}, \cls{CreativeWork} (romanzi, film, serie TV), \cls{Killing} (un'uccisione avvenuta in un gioco) e \cls{FictionalOrganization} (organizzazioni del mondo di gioco). Un individuo usato in due di queste classi, per esempio un gioco che è anche un romanzo, rende l'ontologia inconsistente.
+
+Sotto queste classi ho messo poche classi primitive. Le piattaforme sono console o PC, disgiunte, e ogni console ha una generazione. Le opere sono romanzi, film, serie TV, fumetti o giochi da tavolo. Dei personaggi scrivo solo la specie, umana o aliena. Le marche \cls{PlayStationConsole}, \cls{XboxConsole} e \cls{NintendoConsole} sono primitive e disgiunte, e il tipo è scritto nei dati in base al costruttore.
+
+Non asserisco mai i ruoli (sviluppatore, editore, regista, assassino, console attuale): sono classi definite e le popola il reasoner (sezione~\ref{sec:definite}).
+
+\screenshot[0.6\linewidth]{gerarchia_inferita}{La gerarchia inferita da HermiT in Protégé.}{}
+
+\section{Proprietà}\label{sec:proprieta}
+
+Le relazioni tra un gioco e il resto hanno un'inversa (\prop{developedBy} e \prop{developerOf}, \prop{availableOn} e \prop{platformFor}): nei dati scrivo una direzione sola. \prop{sequelOf} è transitiva e indica solo il capitolo precedente, come ``segue'' di Wikidata, così il reasoner ricostruisce l'intera serie. \prop{subsidiaryOf} è transitiva e collega le aziende ai loro gruppi (ad esempio Bethesda Game Studios $\to$ Bethesda Softworks $\to$ ZeniMax $\to$ Xbox Game Studios $\to$ Microsoft). \prop{manufacturedBy}, con l'inversa \prop{manufacturerOf}, dice chi costruisce una console.
+
+Una \emph{property chain} dice che un gioco è giocabile anche dove è uscita una sua nuova edizione:
+\[
+  \prop{hasRemaster} \circ \prop{availableOn} \sqsubseteq \prop{playableOn}.
+\]
+Dominio e range sono generici e servono a dare un tipo a un individuo che non ne ha.
+
+Le datatype property sono cinque: data di uscita, punteggio Metacritic, classificazione PEGI e generazione (tutte funzionali), più l'identificativo Wikidata, che è la chiave di \cls{VideoGame} (\texttt{owl:hasKey}): due record con lo stesso identificativo sono lo stesso gioco. L'elenco completo è nell'appendice~\ref{app:componenti}. La tabella~\ref{tab:assiomi} riassume gli assiomi usati e il loro effetto sul reasoner; la figura~\ref{fig:schemi_assiomi} ne mostra quattro.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}p{5.6cm}Y@{}}
+\toprule
+Assioma & Esempio & Effetto \\
+\midrule
+\texttt{rdfs:domain},\newline\texttt{rdfs:range} & \prop{developedBy}: \cls{VideoGame} $\to$ \cls{Company} & Dà un tipo a chi compare nel fatto \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+\texttt{owl:inverseOf} & \prop{developedBy} $\leftrightarrow$ \prop{developerOf} & Scrivo una direzione, l'altra si deduce \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+\texttt{TransitiveProperty} & \prop{sequelOf}, \prop{subsidiaryOf} & Ricostruisce serie e gruppi \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+\texttt{rdfs:subPropertyOf} & $\prop{availableOn} \sqsubseteq \prop{playableOn}$ & Il legame specifico implica il generico \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+\texttt{propertyChainAxiom} & $\prop{hasRemaster} \circ \prop{availableOn} \sqsubseteq \prop{playableOn}$ & Due archi di fila valgono uno \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+\texttt{FunctionalProperty} & \prop{pegiRating} & Al più un valore, altrimenti inconsistenza \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+\texttt{AsymmetricProperty},\newline\texttt{IrreflexiveProperty} & \prop{developedBy} & Nessuna inversione e nessun legame con sé stesso \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+\texttt{propertyDisjointWith} & \prop{remasterOf}, \prop{prequelOf} & Le due proprietà non legano la stessa coppia \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+\texttt{AllDisjointClasses} & le \nTop{} classi di primo livello & Nessun individuo sta in due classi \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+\texttt{owl:hasKey} & \cls{VideoGame}: \prop{hasWikidataId} & Stesso identificativo, stesso gioco \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+\texttt{owl:AllDifferent} & giochi, aziende, personaggi\ldots & Individui tutti diversi (serve per contare) \\
+\arrayrulecolor{black}\bottomrule
+\end{tabularx}
+\caption{Gli assiomi sulle proprietà e sulle classi disgiunte, con un esempio e l'effetto sul reasoner. Gli assiomi delle classi definite sono nella tabella~\ref{tab:costrutti}.}\label{tab:assiomi}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[
+  every node/.style={font=\scriptsize},
+  n/.style={draw,rounded corners=2pt,inner sep=3pt,fill=black!4},
+  e/.style={-{Stealth[length=5pt]}},
+  d/.style={-{Stealth[length=5pt]},dashed,blue!60!black},
+  bad/.style={-{Stealth[length=5pt]},red!70!black}]
+% inversa
+\node[font=\footnotesize\bfseries] at (2,2.1) {Inversa};
+\node[n] (a1) at (0,1) {Dark Souls}; \node[n] (b1) at (4,1) {FromSoftware};
+\draw[e] (a1) to[bend left=18] node[above]{developedBy} (b1);
+\draw[d] (b1) to[bend left=18] node[below]{developerOf} (a1);
+% transitiva
+\node[font=\footnotesize\bfseries] at (9,2.1) {Transitiva};
+\node[n] (a2) at (6.6,1) {Mario 3}; \node[n] (b2) at (9,1) {Mario 2}; \node[n] (c2) at (11.4,1) {Mario};
+\draw[e] (a2) -- node[above]{sequelOf} (b2); \draw[e] (b2) -- node[above]{sequelOf} (c2);
+\draw[d] (a2) to[bend right=40] node[below]{sequelOf} (c2);
+% catena
+\node[font=\footnotesize\bfseries] at (2,-1.2) {Catena};
+\node[n] (a3) at (0,-3) {GTA III}; \node[n] (b3) at (2.9,-3) {Definitive Ed.}; \node[n] (c3) at (5.5,-3) {PS5};
+\draw[e] (a3) -- node[above]{hasRemaster} (b3); \draw[e] (b3) -- node[above]{availableOn} (c3);
+\draw[d] (a3) to[bend right=40] node[below]{playableOn} (c3);
+% asimmetria
+\node[font=\footnotesize\bfseries] at (9.6,-1.2) {Asimmetria e irriflessività};
+\node[n] (a4) at (7.6,-3) {Fallout 4}; \node[n] (b4) at (11.6,-3) {Bethesda};
+\draw[e] (a4) to[bend left=18] node[above]{developedBy} (b4);
+\draw[bad] (b4) to[bend left=18] node[below]{developedBy $\times$} (a4);
+\draw[bad] (a4) to[out=140,in=100,looseness=6] node[above left]{$\times$} (a4);
+\end{tikzpicture}
+\caption{Quattro assiomi sulle proprietà. Linea continua: fatto scritto; tratteggiata: dedotto; rossa: violazione, che rende l'ontologia inconsistente.}\label{fig:schemi_assiomi}
+\end{figure}
+
+\section{Classi definite}\label{sec:definite}
+
+Una classe definita ($\equiv$) ha condizioni necessarie e sufficienti: il reasoner vi classifica ogni individuo che le soddisfa. Le \nDefinite{} classi definite si appoggiano le une sulle altre (tabella~\ref{tab:costrutti}); l'elenco completo è nell'appendice.
+
+I ruoli sono definiti da una proprietà, spesso letta con l'inversa:
+\begin{itemize}
+  \item $\cls{GameDirector} \equiv \cls{Person} \sqcap \exists\,\prop{directorOf}.\cls{VideoGame}$
+  \item $\cls{Killer} \equiv \cls{Character} \sqcap \exists\,\prop{killerIn}.\cls{Killing}$
+  \item $\cls{Remaster} \equiv \cls{VideoGame} \sqcap \exists\,\prop{remasterOf}.\cls{VideoGame}$
+\end{itemize}
+Chi compare in uno di questi fatti riceve un tipo che non ho scritto.
+
+\begin{table}[htbp]\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}Y@{}}
+\toprule
+Costrutto & Esempio \\
+\midrule
+ruolo da un'inversa & $\cls{PlatformHolder} \equiv \cls{Company} \sqcap \exists\,\prop{manufacturerOf}.\cls{ConsolePlatform}$ \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+classe su classe definita & $\cls{FirstPartyGame} \equiv \cls{VideoGame} \sqcap {}$\newline$\exists\,\prop{publishedBy}.(\cls{PlatformHolder} \sqcup \exists\,\prop{subsidiaryOf}.\cls{PlatformHolder})$ \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+esistenziali annidati & $\cls{FoundedByVeterans} \equiv \cls{Company} \sqcap \exists\,\prop{foundedBy}.(\exists\,\prop{formerEmployeeOf}.\cls{Developer})$ \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+unione & $\cls{TransmediaFranchise} \equiv \cls{Franchise} \sqcap \exists\,\prop{adaptedInto}.(\cls{Film} \sqcup \cls{TVSeries})$ \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+cardinalità qualificata & $\cls{RecurringCharacter} \equiv \cls{Character} \sqcap {\geq}2\,\prop{appearsIn}.\cls{VideoGame}$ \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+valore di un dato & $\cls{Pegi18Game} \equiv \cls{VideoGame} \sqcap \exists\,\prop{pegiRating}.\{18\}$ \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+restrizione su datatype & $\cls{ClassicGame} \equiv \cls{VideoGame} \sqcap \exists\,\prop{releaseDate}.\texttt{date}[<2005\text{-}01\text{-}01]$ \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+dal gioco alla serie & $\cls{LongRunningFranchise} \equiv \cls{Franchise} \sqcap \exists\,\prop{includes}.\cls{LateEntry}$ \\ \arrayrulecolor{black!25}\midrule[0.3pt]
+su una catena & $\cls{StillPlayable} \equiv \cls{VideoGame} \sqcap \exists\,\prop{playableOn}.\cls{CurrentGenerationConsole}$ \\
+\arrayrulecolor{black}\bottomrule
+\end{tabularx}
+\caption{Costrutti delle classi definite.}\label{tab:costrutti}
+\end{table}
+
+Alcune scelte hanno una motivazione precisa.
+\begin{itemize}
+  \item Un'uccisione è un individuo, \cls{Killing}, con vittima, assassino e gioco. Se fosse una relazione tra due personaggi renderebbe ``violenti'' anche i capitoli in cui Link non uccide nessuno, perché Link è lo stesso individuo in tutta la serie.
+  \item Posso classificare i giochi in base al PEGI e alla violenza in esso contenuta, per cui da 16 la violenza è \cls{RealisticViolenceGame} e fino a 12 è \cls{FantasyViolenceGame}.
+  \item OWL ragiona in mondo aperto: ciò che non è scritto è sconosciuto, non falso. Per questo non ho classi per negazione (``gioco senza seguiti'' non riceverebbe mai istanze). Per contare ``almeno due giochi'' o confrontare due aziende dichiaro con \texttt{owl:AllDifferent} che giochi, aziende, personaggi, piattaforme, motori e uccisioni sono tutti diversi; altrimenti due nomi potrebbero indicare lo stesso oggetto.
+\end{itemize}
+
+\section{Regole SWRL}\label{sec:swrl}
+
+Alcune conclusioni richiedono di confrontare due variabili (``lo stesso studio'', ``un'azienda diversa'') e non si esprimono con una classe. Ho scritto \nRegole{} regole SWRL con al massimo quattro atomi ciascuna: quando una regola cresce la spezzo in regole di appoggio e una finale. Le regole sono nell'appendice e in SWRLTab (figura~\ref{fig:swrl_rules}). Protégé le legge da \texttt{regole.ofn} (sintassi funzionale OWL); \texttt{regole.ttl} ha lo stesso contenuto in Turtle e serve agli script di verifica.
+
+Le classi che le regole popolano sono primitive:
+\begin{itemize}
+  \item \cls{FirstPartyOnRivalConsole}: un gioco del gruppo di un costruttore di console, uscito su una console di un altro costruttore (Mass Effect, Fallout~4, Fallout: New Vegas, Minecraft). È sottoclasse di \cls{FirstPartyGame}. Tre regole di appoggio, \textsf{PublisherGroup}, \textsf{ParentGroup} e \textsf{ConsoleMaker}, ricavano \prop{publishedByGroup} e \prop{onConsoleOf}; la quarta confronta i due costruttori con \texttt{differentFrom}. \textsf{ParentGroup} sale la catena delle controllanti un livello alla volta, perché dentro le regole HermiT non vede la transitività di \prop{subsidiaryOf}: con una regola sola Fallout~4, a tre livelli da Microsoft, non risultava.
+  \item \cls{SequelByDifferentStudio} (Halo~4, Fallout~3, Far Cry~2), \cls{EngineChangeSequel} (GTA~IV, Far Cry~2, Fallout~4) e \cls{ReturningDirectorSequel} (Mass Effect~2, Dark Souls~III). \cls{ExternalEngineGame} e \cls{InHouseEngineGame} distinguono un motore di un'altra azienda da uno dello stesso studio. Il confronto è tra aziende, non tra gruppi: GTA~V usa RAGE, sviluppato da una divisione di Rockstar Games, e risulta comunque con motore di un'altra azienda. Distinguere i gruppi richiederebbe una negazione.
+  \item \cls{SelfPublishedGame}: sviluppatore ed editore coincidono (Portal, Minecraft, Dispatch).
+  \item \cls{DefeatedVillain}: un antagonista ucciso dal protagonista dello stesso gioco (Cesare Borgia per mano di Ezio, Eredin di Geralt, Gwyn del Prescelto, Ganondorf di Link). La regola \textsf{KillingEvent} ricava prima \prop{killedBy} da un'uccisione.
+  \item \cls{ReturningCharacter} e \cls{ReturnAfterDeathGame}: un personaggio ucciso che ricompare in un gioco uscito dopo. Due regole ricavano ``uscito dopo'' (\prop{releasedAfter}) risalendo i seguiti un livello alla volta. Catalina, uccisa in GTA~III, ricompare in San Andreas, che è un prequel; Ganondorf, ucciso in Twilight Princess, ricompare in A Link Between Worlds, Breath of the Wild e Tears of the Kingdom: resurrezione o linea temporale alternativa, il reasoner non distingue.
+\end{itemize}
+
+\screenshot[\linewidth]{swrl_rules}{Le regole nel tab SWRLTab di Protégé.}{}
+
+\section{Dati}\label{sec:dati}
+
+Il dataset contiene \nGiochi{} giochi: undici serie (Zelda, Super Mario, Grand Theft Auto, Assassin's Creed, Fallout, Halo, Far Cry, The Witcher, Mass Effect, Dark Souls, Portal), sei titoli singoli (Dispatch, Elden Ring, Cyberpunk~2077, Clair Obscur, Minecraft, The Walking Dead) e 28 nuove edizioni, fino al remake di Ocarina of Time uscito nel novembre 2026. Ogni gioco ha la classificazione PEGI ufficiale e rimanda alla sua voce Wikidata con \texttt{rdfs:seeAlso}.
+
+I dati vengono da script. \texttt{fetch\_wikidata.py} interroga Wikidata con una serie di queries SPARQL divise per categorie (date, sviluppatori, editori, piattaforme, registi, motori, PEGI, Metacritic, premi, seguiti). I fatti di trama (protagonisti, antagonisti, uccisioni certe in ogni finale, natura dei personaggi) su Wikidata quasi non esistono. Li avevo raccolti da Wikipedia con agenti LLM (Claude Sonnet e Opus) usati all'interno del framework di LangChain dotandoli di ricerca web e rivedendo i risultati a mano per quanto possibile. Per i personaggi più noti il dataset conserva la fonte, cioè URL e frase citata. \texttt{research\_agent.py} è la versione ripetibile di questa estrazione: un agente LangChain (\texttt{create\_agent}) con due strumenti, la ricerca su Wikidata e la lettura della trama su Wikipedia. Deve restituire un JSON in cui ogni fatto ha l'URL e una citazione alla lettera, e lo script scarta i fatti la cui citazione non compare nella pagina, i personaggi che non vi compaiono e le uccisioni che dipendono dal finale. Tre limiti tengono sotto controllo il costo: cinque chiamate al modello, dodici passi del grafo e seimila token in uscita; un gioco costa circa 6\,000 token. Il controllo verifica che la citazione esista nella pagina, non che dimostri il fatto, quindi rileggo i risultati.
+
+Il dataset revisionato (\texttt{fonti/dataset.json}) e le correzioni manuali, ciascuna con la sua fonte (\texttt{fonti/correzioni.json}, per esempio i PEGI mancanti da pegi.info), diventano Turtle con \texttt{build\_data.py}. Così appaiono nei dati \emph{Twilight Princess} e l'uccisione di Ganondorf:
+\begin{lstlisting}
+vg:The_Legend_of_Zelda_Twilight_Princess a vg:VideoGame ; rdfs:label "The Legend of Zelda: Twilight Princess" ;
+    vg:hasWikidataId "Q735613" ; vg:developedBy company:Nintendo_EAD ; vg:directedBy person:Eiji_Aonuma ;
+    vg:pegiRating 12 ; vg:belongsTo franchise:The_Legend_of_Zelda .
+killing:Ganondorf_by_Link_in_The_Legend_of_Zelda_Twilight_Princess a vg:Killing ;
+    vg:victim character:Ganondorf ; vg:killer character:Link ;
+    vg:inGame vg:The_Legend_of_Zelda_Twilight_Princess .
+\end{lstlisting}
+Nessuno di questi fatti dice che Ganondorf è morto, che Aonuma è un regista o che Twilight Princess è un gioco violento: lo deduce il reasoner. I dati contengono circa 5\,500 triple (7\,100 con schema e regole); HermiT ne aggiunge circa 5\,300, di cui circa 1\,400 sono tipi nuovi.
+
+\section{Verifica e risultati}\label{sec:inferenze}
+
+In Protégé apro \texttt{videogiochi.ttl}, che importa schema, dati e regole tramite \texttt{catalog-v001.xml}. HermiT dichiara l'ontologia consistente, senza classi insoddisfacibili, in circa due minuti.
+
+\subsection{Deduzioni}
+Cinque esempi di conclusioni che nei dati non sono scritte.
+\begin{itemize}
+  \item Ganondorf è un \cls{DeceasedCharacter} e Link un \cls{Killer}, ma nei dati c'è solo l'uccisione in Twilight Princess. Per Ganondorf Protégé mostra il tipo più specifico, \cls{DefeatedVillain}, ricavato con le regole \textsf{KillingEvent} e \textsf{DefeatedVillain} (figura~\ref{fig:spiegazione_ganondorf}). Il gioco diventa un \cls{ViolentStoryGame} e, con PEGI~12, un \cls{FantasyViolenceGame}; con PEGI~16 o 18 (GTA, Assassin's Creed, Far Cry, Halo) sarebbe \cls{RealisticViolenceGame}.
+  \item Mass Effect e Fallout~4 sono \cls{FirstPartyGame}: il loro editore è controllato da Microsoft, che costruisce la Xbox, direttamente o attraverso più livelli (Bethesda Softworks $\to$ ZeniMax $\to$ Xbox Game Studios $\to$ Microsoft).
+  \item Cortana è \cls{Synthetic} perché nei dati è costruita dalla dottoressa Halsey (\prop{builtBy}). In Halo~5 è antagonista, quindi diventa \cls{RogueAI}, come GLaDOS.
+  \item GTA~III, uscito nel 2001, è \cls{StillPlayable} perché la sua Definitive Edition è uscita su PS5. Essendo uscito prima del 2005 è anche \cls{ClassicStillPlayable}, come Vice City, San Andreas, Halo: Combat Evolved e Ocarina of Time.
+\end{itemize}
+
+\screenshot[0.7\linewidth]{spiegazione_ganondorf}{La spiegazione di Protégé per ``Ganondorf è \cls{DefeatedVillain}'': l'uccisione, i ruoli di antagonista e protagonista e le regole \textsf{KillingEvent} e \textsf{DefeatedVillain}.}{}
+
+\screenshot[0.7\linewidth]{individuo_fallout_new_vegas}{\emph{Fallout: New Vegas} in Protégé: in giallo i tipi dedotti, tra cui \cls{FirstPartyOnRivalConsole} (sottoclasse di \cls{FirstPartyGame}), \cls{ExternalEngineGame} e \cls{SequelByDifferentStudio}.}{}
+
+\subsection{Errori che il reasoner trova}\label{sec:inconsistenze}
+Con cinque piccole aggiunte ai dati HermiT dichiara l'ontologia inconsistente e Protégé spiega il motivo (figura~\ref{fig:inconsistenza}). Gli errori sono: una piattaforma console e PC insieme (disgiunzione); Ocarina of Time~3D, remaster di Ocarina of Time, dichiarato anche suo prequel (proprietà disgiunte \prop{remasterOf} e \prop{prequelOf}; non \prop{sequelOf}, che essendo transitiva non è una proprietà semplice); Portal~2 con due punteggi (proprietà funzionale); Breath of the Wild ``su al più una piattaforma'' ma uscito su Wii~U e Switch, dichiarate diverse (cardinalità); due giochi con lo stesso identificativo Wikidata dichiarati diversi (chiave). Asimmetria e irriflessività producono lo stesso esito ma non hanno un file di prova a parte. Il caso di cardinalità ha un gemello che non è un errore: Splatoon~2, esclusiva Switch, è collegato anche a ``NX'', il nome in codice della Switch. Il reasoner conclude che NX è la Switch, perché OWL non assume che nomi diversi indichino oggetti diversi.
+
+\screenshot[0.7\linewidth]{inconsistenza}{La spiegazione di un'inconsistenza in Protégé (test di cardinalità).}{}
+
+\section{Limiti}
+\begin{itemize}
+  \item OWL non rappresenta il tempo. Fallout~4 risulta first-party Microsoft perché oggi ZeniMax appartiene a Microsoft, ma nel 2015 non era così; Bungie oggi è di Sony e risulta first-party solo per questo. Servirebbero relazioni datate, per esempio con il pattern delle relazioni n-arie.
+  \item Per il mondo aperto negazioni e cardinalità massime non sono controlli: ``personaggio non giocabile'', ``ultima console'' o ``gioco che non è un prequel'' non si deducono.
+  \item Dentro le regole HermiT non vede le relazioni dedotte da catene e transitività e non confronta le date. Per questo l'ordine di uscita e i gruppi societari sono ricostruiti un livello alla volta.
+  \item Un personaggio è lo stesso individuo in tutta la serie, quindi natura, ruolo e giocabilità valgono per tutti i giochi (Zelda è giocabile solo in \emph{Echoes of Wisdom}, ma come personaggio risulta giocabile in tutta la serie). Le uccisioni sono invece legate al gioco; lo stesso pattern n-ario potrebbe servire per i ruoli (Cortana alleata o antagonista a seconda del gioco).
+  \item Per dedurre che \emph{tutti} i giochi di una serie sono first-party servono una quantificazione universale e la chiusura dell'elenco dei giochi (\texttt{owl:oneOf}). Funziona (Halo, Super Mario e Zelda risultano interamente first-party), ma HermiT passa da circa 110 a circa 580 secondi anche chiudendo una sola serie di tre giochi. L'ho scartata per poter mostrare il ragionamento dal vivo in Protégé.
+  \item Per ``seguito'' intendo il capitolo precedente della serie in ordine di uscita; dove Wikidata non lo indica, lo aggiungo come correzione con fonte. Le uccisioni sono solo quelle certe in ogni finale.
+\end{itemize}
+
+\label{fine:corpo}
+\clearpage
+\appendix
+\input{appendice}
+
+\end{document}

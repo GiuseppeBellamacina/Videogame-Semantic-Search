@@ -1,0 +1,14 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix platform: <http://www.videogame-ontology.org/ontology#platform/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix vg: <http://www.videogame-ontology.org/ontology#> .
+
+platform:Steam_Deck a vg:ConsolePlatform,
+        vg:PCPlatform ;
+    rdfs:label "Steam Deck" .
+
+<http://www.videogame-ontology.org/ontology/test/disgiunzione> a owl:Ontology ;
+    rdfs:comment "Atteso: inconsistente (console e PC sono classi disgiunte)" ;
+    owl:imports <http://www.videogame-ontology.org/ontology/dati>,
+        <http://www.videogame-ontology.org/ontology/regole> .
+
